@@ -25,7 +25,7 @@
 html, body { height: 100%; touch-action: manipulation; }
 
 body {
-  font-family: 'Segoe UI', 'Inter', Arial, sans-serif;
+  font-family: 'Inter', sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
@@ -1942,4 +1942,27 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
   .ol-top-banner img { height: 36px; }
   .ol-bonus-banner { font-size: 10px; padding: 8px 12px; letter-spacing: 0.8px; }
   .ol-bonus-banner b { font-size: 14px; }
+}
+
+/* ========== ШРИФТЫ: Poppins для заголовков ========== */
+.logo, .page-title, .auth-logo, .case-name, .lvlup-caption, .news-title, .tab, .btn, .news-tag {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.logo {
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.btn {
+  font-weight: 800 !important;
+  letter-spacing: 1px;
 }
