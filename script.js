@@ -269,7 +269,12 @@ function defaultState() {
     inventory: [],           // {uid, skinId, at}
     stats: { opens: 0, spins: 0, wins: 0, totalWon: 0, bestDrop: null },
     sound: true,
-    overrides: { cases: {} } // {caseId: {skinId: chance}}
+    overrides: { cases: {} }, // {caseId: {skinId: chance}}
+    gameSettings: {
+      rouletteDuration: 8000,      // мс анимации рулетки
+      olBonusPriceMult: 100,       // цена покупки бонуса Олимпа (х от ставки)
+      olScatterChance: 4.5         // шанс скэттера Зевса в обычном спине, %
+    }
   };
 }
 
@@ -920,7 +925,7 @@ function spinRoulette() {
 
   const startRot = roulette.rotation;
   const dist = finalRot - startRot;
-  const dur = 4200;
+  const dur = (state.gameSettings && state.gameSettings.rouletteDuration) ? state.gameSettings.rouletteDuration : 8000;
   const t0 = performance.now();
   let lastSeg = segmentUnderPointer();
 
@@ -1618,6 +1623,7 @@ function initAdmin() {
     showToast('Все данные сброшены', 'success');
     modal.classList.remove('open');
   });
+  initAdminSettings();
 }
 
 function showAdminPanel() {
@@ -1627,6 +1633,8 @@ function showAdminPanel() {
   const sel = $('admCaseSel');
   sel.innerHTML = cases.map(c => '<option value="' + c.id + '">' + escapeHtml(c.name) + ' (' + fmt(c.price) + ' ₽)</option>').join('');
   renderAdminPool();
+  renderAdminUsers();
+  renderAdminSettings();
 }
 
 function renderAdminPool() {
@@ -1662,6 +1670,84 @@ function saveAdminChances() {
   applyOverrides();
   renderCases();
   showToast('Шансы кейса «' + c.name + '» сохранены', 'success');
+}
+
+/* ------------------------ АДМИН: БАЗА ПОЛЬЗОВАТЕЛЕЙ ----------------------- */
+function renderAdminUsers() {
+  const box = $('admUsersList');
+  if (!box) return;
+  if (!db.users.length) { box.innerHTML = '<div class="adm-empty">Пользователей нет</div>'; return; }
+  const rows = db.users.map(u => {
+    const reg = u.createdAt ? new Date(u.createdAt).toLocaleString() : '—';
+    return '<div class="adm-row">' +
+      '<span class="adm-skin">' + escapeHtml(u.login) + '</span>' +
+      '<span class="adm-skin" style="opacity:.7">' + escapeHtml(u.email || '—') + '</span>' +
+      '<span class="adm-pct">LVL ' + (u.level || 1) + ' · баланс ' + fmt(u.balance || 0) + ' ₽</span>' +
+      '<span class="adm-pct" style="font-size:11px">' + reg + '</span>' +
+      '<div class="adm-actions" style="display:flex;gap:6px;margin-top:6px">' +
+      '<input type="number" id="admUbal_' + u.id + '" min="0" step="10" placeholder="баланс">' +
+      '<button class="btn btn-primary" data-act="setbal" data-id="' + u.id + '">Выдать</button>' +
+      '<button class="btn-danger" data-act="del" data-id="' + u.id + '">Удалить</button>' +
+      '</div>' +
+      '</div>';
+  }).join('');
+  box.innerHTML = rows;
+  box.querySelectorAll('[data-act="setbal"]').forEach(b => {
+    b.addEventListener('click', () => {
+      const id = b.dataset.id;
+      const n = parseInt($('admUbal_' + id).value, 10);
+      if (!n) { showToast('Введите сумму', 'error'); return; }
+      const u = db.users.find(x => x.id === id);
+      if (u) { u.balance = Math.max(0, n); saveDb(); renderAdminUsers(); showToast('Баланс обновлён', 'success'); }
+    });
+  });
+  box.querySelectorAll('[data-act="del"]').forEach(b => {
+    b.addEventListener('click', () => {
+      const id = b.dataset.id;
+      if (!confirm('Удалить пользователя из базы?')) return;
+      db.users = db.users.filter(x => x.id !== id);
+      if (currentUser && currentUser.id === id) { currentUser = null; localStorage.removeItem(SESSION_KEY); location.reload(); }
+      saveDb(); renderAdminUsers(); showToast('Пользователь удалён', 'success');
+    });
+  });
+}
+
+/* ------------------------- АДМИН: НАСТРОЙКИ ИГР ------------------------- */
+function renderAdminSettings() {
+  const gs = state.gameSettings || {};
+  $('olBonusPriceMult').value = gs.olBonusPriceMult || 100;
+  $('rouletteSpeed').value = Math.round((gs.rouletteDuration || 8000) / 1000);
+  $('olScatterChance').value = (gs.olScatterChance || 4.5).toFixed(1);
+}
+
+function initAdminSettings() {
+  $('admSetOlBonusPrice').addEventListener('click', () => {
+    const v = parseInt($('olBonusPriceMult').value, 10);
+    if (!v || v < 10) { showToast('Введите корректный множитель', 'error'); return; }
+    state.gameSettings = state.gameSettings || {};
+    state.gameSettings.olBonusPriceMult = v;
+    save(); saveDb();
+    renderAdminSettings();
+    showToast('Цена бонуса Олимпа сохранена', 'success');
+  });
+  $('admSetRouletteSpeed').addEventListener('click', () => {
+    const v = parseInt($('rouletteSpeed').value, 10);
+    if (!v || v < 2) { showToast('Введите секунды (минимум 2)', 'error'); return; }
+    state.gameSettings = state.gameSettings || {};
+    state.gameSettings.rouletteDuration = v * 1000;
+    save(); saveDb();
+    renderAdminSettings();
+    showToast('Скорость рулетки сохранена: ' + v + ' сек', 'success');
+  });
+  $('admSetOlScatter').addEventListener('click', () => {
+    const v = parseFloat($('olScatterChance').value);
+    if (isNaN(v) || v < 0 || v > 50) { showToast('Введите процент 0–50', 'error'); return; }
+    state.gameSettings = state.gameSettings || {};
+    state.gameSettings.olScatterChance = v;
+    save(); saveDb();
+    renderAdminSettings();
+    showToast('Шанс скэттера сохранён: ' + v + '%', 'success');
+  });
 }
 
 /* ------------------------------- КНОПКИ ------------------------------ */
@@ -2058,7 +2144,8 @@ const OL_ORB_IMGS = [
   'img/olymp/orb-purple.png', 'img/olymp/orb-red.png'
 ];
 
-let ol = { inited: false, spinning: false, freeLeft: 0, freeBet: 0, totalMult: 0 };
+let ol = { inited: false, spinning: false, freeLeft: 0, freeBet: 0, totalMult: 0, bonusWinTotal: 0 };
+const MAX_FREE_SPINS = 100; /* защита от бесконечных фриспинов */
 
 function olGlyph(id) {
   const g = {
@@ -2101,7 +2188,8 @@ window.olImgFail = function (el) {
 
 function randomOlSym(special, ante) {
   /* в бонусных барабанах и с Ante Bet Зевс выпадает чаще */
-  const p = special ? 0.09 : (ante ? 0.075 : 0.045);
+  const scatterChance = (state.gameSettings && state.gameSettings.olScatterChance) ? state.gameSettings.olScatterChance / 100 : 0.045;
+  const p = special ? 0.09 : (ante ? 0.075 : scatterChance);
   if (Math.random() < p) return OL_SCATTER;
   let r = Math.random() * OL_WEIGHT_SUM;
   for (let i = 0; i < OL_WEIGHTS.length; i++) {
@@ -2278,13 +2366,14 @@ async function olSpin(isFree) {
   let grid = Array.from({ length: 30 }, () => randomOlSym(isFree, ante));
   const scatterCount = grid.filter(id => id === OL_SCATTER).length;
   if (!isFree && scatterCount >= 4) {
-    ol.freeLeft += 15;
+    ol.freeLeft = Math.min(MAX_FREE_SPINS, ol.freeLeft + 15);
     ol.freeBet = bet;
     ol.totalMult = 0;
+    ol.bonusWinTotal = 0;
     addXp(25, 'ol-scatter');
     showToast('Зевс дарит 15 FREE SPINS! +25 XP', 'success');
   } else if (isFree && scatterCount >= 3) {
-    ol.freeLeft += 5;
+    ol.freeLeft = Math.min(MAX_FREE_SPINS, ol.freeLeft + 5);
     addXp(15, 'ol-retrigger');
     showToast('+5 FREE SPINS! +15 XP', 'success');
   }
@@ -2355,7 +2444,7 @@ async function olSpin(isFree) {
   const finalWin = Math.round(bet * payoutX * usedMult) + scatterPay;
 
   if (finalWin > 0) {
-    state.balance += finalWin;
+    if (isFree) ol.bonusWinTotal += finalWin; else state.balance += finalWin;
     addXp(usedMult >= 10 ? 20 : 10, 'ol-win');
     const big = usedMult >= 10 || finalWin >= bet * 30;
     Sfx.win(big);
@@ -2382,6 +2471,12 @@ async function olSpin(isFree) {
     olBonusUI();
     setTimeout(() => olSpin(true), 650);
   } else {
+    if (ol.bonusWinTotal > 0) {
+      state.balance += ol.bonusWinTotal;
+      showToast('Бонусная игра завершена · общий выигрыш +' + fmt(ol.bonusWinTotal) + ' ₽', 'success');
+      ol.bonusWinTotal = 0;
+      save();
+    }
     ol.freeBet = 0;
     ol.totalMult = 0;
     olBonusUI();
@@ -2418,7 +2513,7 @@ function buyOlBonus() {
   if (ol.spinning || ol.freeLeft > 0) return;
   const raw = parseInt($('olBet').value, 10);
   if (!raw || raw < 1) { showToast('Введите ставку', 'error'); return; }
-  const price = raw * 100;
+  const price = raw * (state.gameSettings ? state.gameSettings.olBonusPriceMult : 100);
   if (price > state.balance) {
     showToast('Недостаточно средств (нужно ' + fmt(price) + ' ₽)', 'error');
     return;
@@ -2426,9 +2521,10 @@ function buyOlBonus() {
   Sfx.click();
   addXp(25, 'ol-buy');
   state.balance -= price;
-  ol.freeLeft = 15;
+  ol.freeLeft = Math.min(MAX_FREE_SPINS, 15);
   ol.freeBet = raw;
   ol.totalMult = 0;
+  ol.bonusWinTotal = 0;
   save();
   showToast('Бонус куплен за ' + fmt(price) + ' ₽: 15 FREE SPINS!', 'success');
   olBonusUI();
