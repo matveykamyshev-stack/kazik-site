@@ -2700,7 +2700,8 @@ function startCrash() {
   $('crashBetBar').disabled = true;
   $('crashAutoCash').disabled = true;
   $('crashAutoMult').disabled = true;
-  $('crashStatus').textContent = 'Игра идёт · забирай до краша';
+  const crashStatus = $('crashStatus');
+  if (crashStatus) crashStatus.textContent = 'Игра идёт · забирай до краша';
   const crashResult = $('crashResultText');
   if (crashResult) crashResult.textContent = '';
   $('crashPointDisplay').textContent = fmtMult(1);
