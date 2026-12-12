@@ -42,41 +42,41 @@ const CONFIG = {
   },
   skins: [
     /* --- Обычный: дешёвый ширпотреб (цены Steam Market, ₽) --- */
-    { id: 'fivenine-coolant',  name: 'Five-SeveN | Coolant',        rarity: 'Обычный', price: 3,   img: 'img/fivenine-coolant.png' },
-    { id: 'ak-safarimesh',     name: 'AK-47 | Safari Mesh',         rarity: 'Обычный', price: 6,   img: 'img/ak-safarimesh.png' },
-    { id: 'm4a4-urbandppat',   name: 'M4A4 | Urban DDPAT',          rarity: 'Обычный', price: 11,  img: 'img/m4a4-urbandppat.png' },
-    { id: 'ump-arcticwolf',    name: 'UMP-45 | Arctic Wolf',        rarity: 'Обычный', price: 65,  img: 'img/ump-arcticwolf.png' },
-    { id: 'nova-sanddune',     name: 'Nova | Sand Dune',            rarity: 'Обычный', price: 68,  img: 'img/nova-sanddune.png' },
-    { id: 'p250-sanddune',     name: 'P250 | Sand Dune',            rarity: 'Обычный', price: 72,  img: 'img/p250-sanddune.png' },
+    { id: 'fivenine-coolant',  name: 'Five-SeveN | Coolant',        rarity: 'Обычный', price: 30,   img: 'img/fivenine-coolant.png' },
+    { id: 'ak-safarimesh',     name: 'AK-47 | Safari Mesh',         rarity: 'Обычный', price: 60,   img: 'img/ak-safarimesh.png' },
+    { id: 'm4a4-urbandppat',   name: 'M4A4 | Urban DDPAT',          rarity: 'Обычный', price: 100,  img: 'img/m4a4-urbandppat.png' },
+    { id: 'ump-arcticwolf',    name: 'UMP-45 | Arctic Wolf',        rarity: 'Обычный', price: 600,  img: 'img/ump-arcticwolf.png' },
+    { id: 'nova-sanddune',     name: 'Nova | Sand Dune',            rarity: 'Обычный', price: 650,  img: 'img/nova-sanddune.png' },
+    { id: 'p250-sanddune',     name: 'P250 | Sand Dune',            rarity: 'Обычный', price: 700,  img: 'img/p250-sanddune.png' },
     /* --- Редкий --- */
-    { id: 'awp-wormgod',       name: 'AWP | Worm God',              rarity: 'Редкий',  price: 190,  img: 'img/awp-wormgod.png' },
-    { id: 'p90-desertwarfare', name: 'P90 | Desert Warfare',        rarity: 'Редкий',  price: 215,  img: 'img/p90-desertwarfare.png' },
-    { id: 'mp7-groundwater',   name: 'MP7 | Groundwater',           rarity: 'Редкий',  price: 231,  img: 'img/mp7-groundwater.png' },
-    { id: 'p250-seeya',        name: 'P250 | See Ya Later',         rarity: 'Редкий',  price: 450,  img: 'img/p250-seeya.png' },
-    { id: 'deagle-mecha',      name: 'Desert Eagle | Mecha Industries', rarity: 'Редкий', price: 633, img: 'img/deagle-mecha.png' },
-    { id: 'awp-atheris',       name: 'AWP | Atheris',               rarity: 'Редкий',  price: 638,  img: 'img/awp-atheris.png' },
-    { id: 'mp9-hotrod',        name: 'MP9 | Hot Rod',               rarity: 'Редкий',  price: 650,  img: 'img/mp9-hotrod.png' },
-    { id: 'nova-antique',      name: 'Nova | Antique',              rarity: 'Редкий',  price: 803,  img: 'img/nova-antique.png' },
+    { id: 'awp-wormgod',       name: 'AWP | Worm God',              rarity: 'Редкий',  price: 1800,  img: 'img/awp-wormgod.png' },
+    { id: 'p90-desertwarfare', name: 'P90 | Desert Warfare',        rarity: 'Редкий',  price: 2000,  img: 'img/p90-desertwarfare.png' },
+    { id: 'mp7-groundwater',   name: 'MP7 | Groundwater',           rarity: 'Редкий',  price: 2200,  img: 'img/mp7-groundwater.png' },
+    { id: 'p250-seeya',        name: 'P250 | See Ya Later',         rarity: 'Редкий',  price: 4000,  img: 'img/p250-seeya.png' },
+    { id: 'deagle-mecha',      name: 'Desert Eagle | Mecha Industries', rarity: 'Редкий', price: 6000, img: 'img/deagle-mecha.png' },
+    { id: 'awp-atheris',       name: 'AWP | Atheris',               rarity: 'Редкий',  price: 6000,  img: 'img/awp-atheris.png' },
+    { id: 'mp9-hotrod',        name: 'MP9 | Hot Rod',               rarity: 'Редкий',  price: 6000,  img: 'img/mp9-hotrod.png' },
+    { id: 'nova-antique',      name: 'Nova | Antique',              rarity: 'Редкий',  price: 7500,  img: 'img/nova-antique.png' },
     /* --- Эпический --- */
-    { id: 'galil-sugar',       name: 'Galil AR | Sugar Rush',       rarity: 'Эпический', price: 1200,  img: 'img/galil-sugar.png' },
-    { id: 'glock-waterelemental', name: 'Glock-18 | Water Elemental', rarity: 'Эпический', price: 1583, img: 'img/glock-waterelemental.png' },
-    { id: 'ak-redline',        name: 'AK-47 | Redline',             rarity: 'Эпический', price: 2227,  img: 'img/ak-redline.png' },
-    { id: 'usp-killconfirmed', name: 'USP-S | Kill Confirmed',      rarity: 'Эпический', price: 2800,  img: 'img/usp-killconfirmed.png' },
-    { id: 'awp-neonoir',       name: 'AWP | Neo-Noir',              rarity: 'Эпический', price: 3400,  img: 'img/awp-neonoir.png' },
-    { id: 'm4a1-cyrex',        name: 'M4A1-S | Cyrex',              rarity: 'Эпический', price: 3500,  img: 'img/m4a1-cyrex.png' },
-    { id: 'ak-asiimov',        name: 'AK-47 | Asiimov',             rarity: 'Эпический', price: 3700,  img: 'img/ak-asiimov.png' },
-    { id: 'm4a4-emperor',      name: 'M4A4 | The Emperor',          rarity: 'Эпический', price: 5610,  img: 'img/m4a4-emperor.png' },
+    { id: 'galil-sugar',       name: 'Galil AR | Sugar Rush',       rarity: 'Эпический', price: 10000,  img: 'img/galil-sugar.png' },
+    { id: 'glock-waterelemental', name: 'Glock-18 | Water Elemental', rarity: 'Эпический', price: 15000, img: 'img/glock-waterelemental.png' },
+    { id: 'ak-redline',        name: 'AK-47 | Redline',             rarity: 'Эпический', price: 20000,  img: 'img/ak-redline.png' },
+    { id: 'usp-killconfirmed', name: 'USP-S | Kill Confirmed',      rarity: 'Эпический', price: 25000,  img: 'img/usp-killconfirmed.png' },
+    { id: 'awp-neonoir',       name: 'AWP | Neo-Noir',              rarity: 'Эпический', price: 30000,  img: 'img/awp-neonoir.png' },
+    { id: 'm4a1-cyrex',        name: 'M4A1-S | Cyrex',              rarity: 'Эпический', price: 35000,  img: 'img/m4a1-cyrex.png' },
+    { id: 'ak-asiimov',        name: 'AK-47 | Asiimov',             rarity: 'Эпический', price: 35000,  img: 'img/ak-asiimov.png' },
+    { id: 'm4a4-emperor',      name: 'M4A4 | The Emperor',          rarity: 'Эпический', price: 50000,  img: 'img/m4a4-emperor.png' },
     /* --- Легендарный --- */
-    { id: 'awp-asiimov',       name: 'AWP | Asiimov',               rarity: 'Легендарный', price: 36000,  img: 'img/awp-asiimov.png' },
-    { id: 'glock-fade',        name: 'Glock-18 | Fade',             rarity: 'Легендарный', price: 40500,  img: 'img/glock-fade.png' },
-    { id: 'ak-fireserpent',    name: 'AK-47 | Fire Serpent',        rarity: 'Легендарный', price: 63000,  img: 'img/ak-fireserpent.png' },
+    { id: 'awp-asiimov',       name: 'AWP | Asiimov',               rarity: 'Легендарный', price: 350000,  img: 'img/awp-asiimov.png' },
+    { id: 'glock-fade',        name: 'Glock-18 | Fade',             rarity: 'Легендарный', price: 400000,  img: 'img/glock-fade.png' },
+    { id: 'ak-fireserpent',    name: 'AK-47 | Fire Serpent',        rarity: 'Легендарный', price: 600000,  img: 'img/ak-fireserpent.png' },
     /* --- Мифический --- */
-    { id: 'karambit-doppler',  name: 'Karambit | Doppler',          rarity: 'Мифический',  price: 108000, img: 'img/karambit-doppler.png' },
-    { id: 'awp-medusa',        name: 'AWP | Medusa',                rarity: 'Мифический',  price: 180000, img: 'img/awp-medusa.png' },
-    { id: 'awp-dragonlore',    name: 'AWP | Dragon Lore',           rarity: 'Мифический',  price: 225000, img: 'img/awp-dragonlore.png' },
-    { id: 'deagle-blaze',      name: 'Desert Eagle | Blaze',        rarity: 'Мифический',  price: 270000, img: 'img/deagle-blaze.png' },
-    { id: 'butterfly-fade',    name: 'Butterfly Knife | Fade',      rarity: 'Мифический',  price: 270000, img: 'img/butterfly-fade.png' },
-    { id: 'm4a4-howl',         name: 'M4A4 | Howl',                 rarity: 'Мифический',  price: 900000, img: 'img/m4a4-howl.png' }
+    { id: 'karambit-doppler',  name: 'Karambit | Doppler',          rarity: 'Мифический',  price: 1000000, img: 'img/karambit-doppler.png' },
+    { id: 'awp-medusa',        name: 'AWP | Medusa',                rarity: 'Мифический',  price: 1800000, img: 'img/awp-medusa.png' },
+    { id: 'awp-dragonlore',    name: 'AWP | Dragon Lore',           rarity: 'Мифический',  price: 2000000, img: 'img/awp-dragonlore.png' },
+    { id: 'deagle-blaze',      name: 'Desert Eagle | Blaze',        rarity: 'Мифический',  price: 2500000, img: 'img/deagle-blaze.png' },
+    { id: 'butterfly-fade',    name: 'Butterfly Knife | Fade',      rarity: 'Мифический',  price: 2500000, img: 'img/butterfly-fade.png' },
+    { id: 'm4a4-howl',         name: 'M4A4 | Howl',                 rarity: 'Мифический',  price: 8000000, img: 'img/m4a4-howl.png' }
   ],
   /* цены кейсов — рыночные, ₽; в пулах преобладает дешёвый ширпотреб */
   cases: [
@@ -1260,7 +1260,7 @@ async function rollCase() {
   const animations = tracks.map((track, i) => {
     const winX = WIN_INDEX * STEP - winW / 2 + ITEM_W / 2
       + (Math.random() - 0.5) * (ITEM_W * 0.4);
-    return animateStrip(track, WIN_INDEX, winX, 6200 + i * 140, i === 0);
+    return animateStrip(track, WIN_INDEX, winX, 11000 + i * 250, i === 0);
   });
 
   await new Promise(r => setTimeout(r, 60));
@@ -2366,16 +2366,16 @@ async function olSpin(isFree) {
   let grid = Array.from({ length: 30 }, () => randomOlSym(isFree, ante));
   const scatterCount = grid.filter(id => id === OL_SCATTER).length;
   if (!isFree && scatterCount >= 4) {
-    ol.freeLeft = Math.min(MAX_FREE_SPINS, ol.freeLeft + 15);
+    ol.freeLeft = Math.min(MAX_FREE_SPINS, ol.freeLeft + 8);
     ol.freeBet = bet;
     ol.totalMult = 0;
     ol.bonusWinTotal = 0;
     addXp(25, 'ol-scatter');
-    showToast('Зевс дарит 15 FREE SPINS! +25 XP', 'success');
+    showToast('Зевс дарит 8 FREE SPINS! +25 XP', 'success');
   } else if (isFree && scatterCount >= 3) {
-    ol.freeLeft = Math.min(MAX_FREE_SPINS, ol.freeLeft + 5);
+    ol.freeLeft = Math.min(MAX_FREE_SPINS, ol.freeLeft + 3);
     addXp(15, 'ol-retrigger');
-    showToast('+5 FREE SPINS! +15 XP', 'success');
+    showToast('+3 FREE SPINS! +15 XP', 'success');
   }
 
   let spinMult = 0;   /* орбы в этом спине (обычный режим) */
@@ -2383,7 +2383,7 @@ async function olSpin(isFree) {
   let tumbleCount = 0;
 
   await olRender(grid);
-  await sleep(260);
+  await sleep(500);
 
   for (let step = 0; step < 8; step++) {
     const counts = {};
@@ -2395,7 +2395,7 @@ async function olSpin(isFree) {
     /* подсветка и линии появляются сразу, без длинной остановки */
     await olRender(grid, winSyms.map(s => s.id));
     olBottom(bet * payoutX, bet, isFree ? ol.totalMult : spinMult, tumbleCount);
-    await sleep(360);
+    await sleep(700);
 
     /* орбы Зевса выпадают на случайных клетках */
     let orbCells = null;
@@ -2412,7 +2412,7 @@ async function olSpin(isFree) {
         olBonusUI();
       });
       await olRender(grid, winSyms.map(s => s.id), orbCells);
-      await sleep(420);
+      await sleep(700);
     }
 
     winSyms.forEach(s => {
@@ -2431,11 +2431,11 @@ async function olSpin(isFree) {
     ol.cells.forEach((cell, i) => {
       if (winSyms.some(s => s.id === grid[i])) cell.firstElementChild.classList.add('clearing');
     });
-    await sleep(180);
+    await sleep(300);
 
     grid = grid.map(id => winSyms.some(s => s.id === id) ? randomOlSym(isFree, ante) : id);
     await olRender(grid);
-    await sleep(340);
+    await sleep(500);
   }
 
   const scatterPay = (!isFree && scatterCount >= 4)
@@ -2469,7 +2469,7 @@ async function olSpin(isFree) {
     ol.freeLeft--;
     olBottom(finalWin > 0 ? finalWin : 0, bet, Math.max(1, ol.totalMult), tumbleCount);
     olBonusUI();
-    setTimeout(() => olSpin(true), 650);
+    setTimeout(() => olSpin(true), 1200);
   } else {
     if (ol.bonusWinTotal > 0) {
       state.balance += ol.bonusWinTotal;
@@ -2521,14 +2521,14 @@ function buyOlBonus() {
   Sfx.click();
   addXp(25, 'ol-buy');
   state.balance -= price;
-  ol.freeLeft = Math.min(MAX_FREE_SPINS, 15);
+  ol.freeLeft = Math.min(MAX_FREE_SPINS, 8);
   ol.freeBet = raw;
   ol.totalMult = 0;
   ol.bonusWinTotal = 0;
   save();
-  showToast('Бонус куплен за ' + fmt(price) + ' ₽: 15 FREE SPINS!', 'success');
+  showToast('Бонус куплен за ' + fmt(price) + ' ₽: 8 FREE SPINS!', 'success');
   olBonusUI();
-  setTimeout(() => olSpin(true), 350);
+  setTimeout(() => olSpin(true), 700);
 }
 
 function initOlympus() {
