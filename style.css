@@ -1111,6 +1111,11 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 
 /* ============================= КРАШ ============================= */
 .crash-layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+.crash-layout .bet-side { padding: 16px; gap: 14px; }
+.crash-layout .bet-row label { font-size: 13px; }
+.crash-layout input[type="number"] { padding: 12px 14px; font-size: 16px; }
+.crash-layout .quick { padding: 10px 0; font-size: 13px; }
+.crash-layout .btn-primary { padding: 16px 0; font-size: 16px; }
 .crash-stage {
   position: relative;
   height: 520px;
