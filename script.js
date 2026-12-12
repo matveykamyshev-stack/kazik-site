@@ -1103,6 +1103,7 @@ function openCaseModal(caseId) {
   $('cmTake').style.display = 'none';
   $('cmOpen').style.display = '';
   $('cmBonus').checked = false;
+  $('cmCaseBonus').checked = false;
   document.querySelectorAll('.qty-btn').forEach(b => b.classList.toggle('active', +b.dataset.q === cm.qty));
 
   renderContents();
@@ -1141,8 +1142,12 @@ function renderContents() {
   $('cmChancesNote').textContent = bonus
     ? 'Бонус активен: +4% к редким'
     : 'Итого 100%';
-  $('cmBonusPrice').textContent = 'Цена: ' + fmt(casePrice(c, bonus)) + ' ₽';
-  $('cmOpen').textContent = 'ОТКРЫТЬ' + (cm.qty > 1 ? ' ×' + cm.qty : '') + ' — ' + fmt(casePrice(c, bonus) * cm.qty) + ' ₽';
+  const totalPrice = casePrice(c, bonus) * cm.qty;
+  $('cmBonusPrice').textContent = 'Цена: ' + fmt(totalPrice) + ' ₽';
+  $('cmCaseBetPrice').textContent = fmt(totalPrice) + ' ₽';
+  $('cmOpen').textContent = 'ОТКРЫТЬ' + (cm.qty > 1 ? ' ×' + cm.qty : '') + ' — ' + fmt(totalPrice) + ' ₽';
+  /* синхронизируем чекбокс бонуса unified бара с основным */
+  $('cmCaseBonus').checked = bonus;
 }
 
 function stripItemHtml(skin) {
@@ -1210,7 +1215,9 @@ function setQty(q) {
   const c = cm.case;
   if (c) {
     const bonus = $('cmBonus').checked;
-    $('cmOpen').textContent = 'ОТКРЫТЬ' + (q > 1 ? ' ×' + q : '') + ' — ' + fmt(casePrice(c, bonus) * q) + ' ₽';
+    const totalPrice = casePrice(c, bonus) * q;
+    $('cmOpen').textContent = 'ОТКРЫТЬ' + (q > 1 ? ' ×' + q : '') + ' — ' + fmt(totalPrice) + ' ₽';
+    $('cmCaseBetPrice').textContent = fmt(totalPrice) + ' ₽';
     renderStripsPreview();
   }
 }
@@ -1822,6 +1829,14 @@ function initButtons() {
   if (cmTake) cmTake.addEventListener('click', closeCaseModal);
   const cmBonus = $('cmBonus');
   if (cmBonus) cmBonus.addEventListener('change', () => { Sfx.click(); renderContents(); });
+  const cmCaseBonus = $('cmCaseBonus');
+  if (cmCaseBonus) cmCaseBonus.addEventListener('change', () => {
+    Sfx.click();
+    $('cmBonus').checked = cmCaseBonus.checked;
+    renderContents();
+  });
+  const cmCaseOpenBtn = $('cmCaseOpenBtn');
+  if (cmCaseOpenBtn) cmCaseOpenBtn.addEventListener('click', () => { Sfx.click(); rollCase(); });
   document.querySelectorAll('.qty-btn').forEach(b => {
     b.addEventListener('click', () => { Sfx.click(); setQty(+b.dataset.q); });
   });
@@ -2671,14 +2686,22 @@ function startCrash() {
   state.balance -= bet;
   save();
 
-  $('crashStart').disabled = true;
-  $('crashCash').style.display = '';
-  $('crashCash').disabled = false;
-  $('crashCashMult').textContent = '1.00';
+  /* unified main button */
+  const mainBtn = $('crashMainBtn');
+  if (mainBtn) {
+    mainBtn.textContent = 'ЗАБРАТЬ ×' + fmtMult(1).slice(1);
+    mainBtn.classList.add('stop');
+    mainBtn.disabled = false;
+  }
+  $('crashBetBar').disabled = true;
+  $('crashAutoCash').disabled = true;
+  $('crashAutoMult').disabled = true;
   $('crashStatus').textContent = 'Игра идёт · забирай до краша';
   $('crashResultText').textContent = '';
   $('crashPointDisplay').textContent = fmtMult(1);
   $('crashPointDisplay').style.color = varGet('--gold', '#ffcc00');
+  $('crashMultBar').textContent = fmtMult(1);
+  $('crashMultBar').classList.remove('stop');
 
   crash.t0 = performance.now();
   crashFrame();
@@ -2702,8 +2725,15 @@ function endCrash(win, cashed, autoCashed) {
   crash.crashing = false;
   crash.betting = false;
   if (crash.raf) { cancelAnimationFrame(crash.raf); crash.raf = null; }
-  $('crashStart').disabled = false;
-  $('crashCash').style.display = 'none';
+  const mainBtn = $('crashMainBtn');
+  if (mainBtn) {
+    mainBtn.textContent = 'СТАВКА';
+    mainBtn.classList.remove('stop');
+    mainBtn.disabled = false;
+  }
+  $('crashBetBar').disabled = false;
+  $('crashAutoCash').disabled = false;
+  $('crashAutoMult').disabled = false;
   const res = $('crashResultText');
   if (cashed) {
     if (autoCashed) {
@@ -2735,7 +2765,10 @@ function crashFrame() {
   if (crash.graph.length > 200) crash.graph.shift();
 
   $('crashPointDisplay').textContent = fmtMult(crash.multiplier);
-  $('crashCashMult').textContent = crash.multiplier.toFixed(2);
+  $('crashMultBar').textContent = fmtMult(crash.multiplier);
+  if (crash.multiplier >= crash.autoMult && crash.multiplier > 1) {
+    $('crashMultBar').classList.add('stop');
+  }
   crashGraphDraw();
 
   /* авто-забор при достижении целевого коэффициента */
@@ -2760,13 +2793,25 @@ function crashFrame() {
 }
 
 function initCrash() {
-  const start = $('crashStart');
-  const cash = $('crashCash');
+  const mainBtn = $('crashMainBtn');
   const betInput = $('crashBet');
-  if (!start || !cash) return;
+  const betBar = $('crashBetBar');
+  if (!mainBtn) return;
 
-  start.addEventListener('click', startCrash);
-  cash.addEventListener('click', cashOutCrash);
+  mainBtn.addEventListener('click', () => {
+    if (crash.crashing) { cashOutCrash(); } else { startCrash(); }
+  });
+
+  /* синхронизация полей ставки */
+  [betInput, betBar].forEach(el => {
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const v = el.value.replace(/\D/g, '').slice(0, 7);
+      if (v) el.value = v;
+      if (betInput && betBar && el !== betInput) betInput.value = v;
+      if (betInput && betBar && el !== betBar) betBar.value = v;
+    });
+  });
 
   document.querySelectorAll('#page-crash .quick').forEach(b => {
     b.addEventListener('click', () => {
@@ -2779,6 +2824,7 @@ function initCrash() {
       else if (act === 'max') next = Math.floor(state.balance / 10) * 10;
       else if (act === 'clear') next = 100;
       betInput.value = next > 0 ? next : 100;
+      if (betBar) betBar.value = betInput.value;
     });
   });
 }

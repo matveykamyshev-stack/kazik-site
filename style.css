@@ -643,6 +643,57 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 }
 .case-actions .btn { flex: 1; }
 
+/* Unified case controls bar — ставка, бонус, старт снизу слота */
+.case-controls-bar {
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+}
+.case-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.case-bet-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.case-bet-val {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--gold);
+}
+.case-bonus-row {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
+}
+.case-bonus-row input[type="checkbox"] { margin: 0; accent-color: var(--gold); }
+.case-btn-open {
+  flex: 1 1 200px;
+  padding: 14px 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+@media (max-width: 560px) {
+  .case-controls-bar { padding: 10px 12px; }
+  .case-control-row { flex-direction: column; align-items: stretch; }
+  .case-bonus-row { justify-content: space-between; width: 100%; }
+  .case-btn-open { width: 100%; }
+}
+
 /* ============================= ИНВЕНТАРЬ ============================= */
 .inv-head {
   display: flex;
@@ -1203,26 +1254,79 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 .crash-result-text.win { color: var(--green); text-shadow: 0 0 15px rgba(0, 255, 157, 0.4); }
 .crash-result-text.lose { color: var(--red); text-shadow: 0 0 15px rgba(255, 77, 77, 0.4); }
 
-.btn-crash-cash {
-  width: 100%;
+/* Unified crash controls bar — ставка и стоп в одном месте */
+.crash-controls-bar {
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+}
+.crash-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.crash-bet-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.crash-bet-wrap label { margin: 0; white-space: nowrap; }
+.crash-bet-wrap input {
+  width: 110px;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.crash-auto-row {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.crash-auto-row input[type="checkbox"] { margin: 0; }
+.crash-auto-row span { white-space: nowrap; }
+.btn-crash-main {
+  flex: 1 1 220px;
   padding: 16px 0;
-  font-size: 16px;
-  background: linear-gradient(135deg, var(--green), #009624);
-  color: #04121a;
-  box-shadow: 0 8px 24px rgba(0, 255, 157, 0.35);
+  font-size: 17px;
+  font-weight: 900;
 }
-.btn-crash-cash:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0, 255, 157, 0.5); }
-
-.crash-layout .btn-primary {
-  width: 100%;
-  padding: 15px 0;
-  font-size: 16px;
+.btn-crash-main.stop {
+  background: linear-gradient(135deg, var(--red), #c62828);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(255, 77, 77, 0.35);
 }
+.btn-crash-main.stop:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255, 77, 77, 0.5); }
+.crash-mult-display {
+  text-align: center;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--gold);
+  text-shadow: 0 0 25px rgba(255, 204, 0, 0.4);
+  min-height: 42px;
+}
+.crash-mult-display.stop { color: var(--red); text-shadow: 0 0 25px rgba(255, 77, 77, 0.4); }
 
 @media (max-width: 900px) {
   .crash-layout { grid-template-columns: 1fr; }
   .crash-stage { height: auto; min-height: 420px; padding-bottom: 40px; }
   .crash-point { font-size: 48px; }
+  .crash-controls-bar { padding: 12px 14px; }
+  .crash-control-row { flex-direction: column; align-items: stretch; }
+  .crash-bet-wrap input { width: 100%; }
+  .crash-auto-row { justify-content: space-between; width: 100%; }
+  .btn-crash-main { width: 100%; }
 }
 
 /* ============================= АДАПТИВ =============================== */

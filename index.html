@@ -214,11 +214,6 @@
           </div>
           <div class="spin-result" id="crashStatus">Сделай ставку и забирай до краша</div>
           <div class="crash-history" id="crashHistory"></div>
-          <label class="bonus-row" style="margin-top:12px">
-            <input type="checkbox" id="crashAutoCash">
-            <span class="bonus-text">Авто-забор при ×<input type="number" id="crashAutoMult" value="2.00" min="1.01" step="0.01" style="width:60px"></span>
-          </label>
-          <button class="btn btn-primary btn-spin" id="crashStart">СТАВКА</button>
         </div>
         <div class="panel crash-stage">
           <div class="crash-graph" id="crashGraph">
@@ -228,9 +223,22 @@
             <div class="crash-point" id="crashPointDisplay">×1.00</div>
             <div class="crash-mult-label">МНОЖИТЕЛЬ</div>
           </div>
-          <button class="btn btn-ghost btn-crash-cash" id="crashCash" style="display:none">ЗАБРАТЬ ×<span id="crashCashMult">1.00</span></button>
           <div class="crash-result-text" id="crashResultText"></div>
         </div>
+      </div>
+      <div class="crash-controls-bar">
+        <div class="crash-control-row">
+          <div class="crash-bet-wrap">
+            <label for="crashBetBar">Ставка</label>
+            <input type="number" id="crashBetBar" value="100" min="10" step="10">
+          </div>
+          <label class="crash-auto-row">
+            <input type="checkbox" id="crashAutoCash">
+            <span>Авто-забор ×<input type="number" id="crashAutoMult" value="2.00" min="1.01" step="0.01" style="width:55px"></span>
+          </label>
+          <button class="btn btn-primary btn-crash-main" id="crashMainBtn">СТАВКА</button>
+        </div>
+        <div class="crash-mult-display" id="crashMultBar">×1.00</div>
       </div>
     </section>
 
@@ -378,6 +386,21 @@
           <button class="btn btn-primary" id="cmOpen">ОТКРЫТЬ</button>
           <button class="btn btn-ghost" id="cmAgain" style="display:none">ОТКРЫТЬ ЕЩЁ</button>
           <button class="btn btn-ghost" id="cmTake" style="display:none">ЗАБРАТЬ</button>
+        </div>
+
+        <!-- Unified case controls bar — ставка, бонус, старт снизу слота -->
+        <div class="case-controls-bar">
+          <div class="case-control-row">
+            <div class="case-bet-wrap">
+              <span class="case-bet-label">Ставка</span>
+              <span id="cmCaseBetPrice" class="case-bet-val">0 ₽</span>
+            </div>
+            <label class="case-bonus-row">
+              <input type="checkbox" id="cmCaseBonus">
+              <span>Купить бонус +4% редких</span>
+            </label>
+            <button class="btn btn-primary case-btn-open" id="cmCaseOpenBtn">СТАРТ СЛОТА</button>
+          </div>
         </div>
 
       </div>
