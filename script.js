@@ -2570,7 +2570,7 @@ function generateCrashPoint() {
   /* house edge ~1%: 1% шанс сразу на 1.00, иначе классическая crash-формула */
   if (Math.random() < 0.01) return 1.00;
   const r = Math.random();
-  let cp = Math.floor(99 / (r * 100) / 0.99) / 100;
+  let cp = 1 / (1 - r * 0.99);
   cp = Math.max(1.00, Math.min(CRASH_MAX, cp));
   return Math.round(cp * 100) / 100;
 }
