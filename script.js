@@ -1101,8 +1101,6 @@ function openCaseModal(caseId) {
 
   $('cmTitle').textContent = c.name;
   $('cmResult').classList.remove('show');
-  $('cmAgain').style.display = 'none';
-  $('cmTake').style.display = 'none';
   $('cmOpen').style.display = '';
   $('cmBonus').checked = false;
 
@@ -2358,7 +2356,7 @@ function olBottom(win, bet, mult, tumble) {
     }
   }
   set('olBottomBet', fmt(bet) + ' в‚Ѕ');
-  set('olBottomMult', 'x' + (mult || 1));
+  set('olBonusWinTotal', fmt(ol.bonusWinTotal) + ' в‚Ѕ');
   set('olBottomTumble', String(tumble));
   set('olBottomFs', ol.freeLeft > 0 ? String(ol.freeLeft) : 'вЂ”');
 }
@@ -2544,6 +2542,7 @@ function olBonusUI() {
     const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
     set('olBonusCount', String(ol.freeLeft));
     set('olBonusMult', 'x' + Math.max(1, ol.totalMult));
+    set('olBonusWinTotal', fmt(ol.bonusWinTotal) + ' в‚Ѕ');
   }
 }
 
