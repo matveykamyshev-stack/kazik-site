@@ -162,12 +162,6 @@
             <label for="olBet">Сумма</label>
             <input type="number" id="olBet" value="100" min="10" step="10">
           </div>
-          <button class="btn btn-primary btn-spin" id="olSpin">КРУТИТЬ</button>
-          <button class="btn btn-buy" id="olBuyBtn">КУПИТЬ БОНУС — 10 000 ₽</button>
-          <label class="bonus-row" style="margin:0; padding:10px 12px; font-size:12.5px">
-            <input type="checkbox" id="olAnte">
-            <span class="bonus-text">Ante Bet <b>x1.25</b> <i>— больше Зевса на барабанах</i></span>
-          </label>
           <div id="olCostHint" style="font-size:11.5px; color:var(--gold); min-height:14px"></div>
           <div class="spin-result" id="olStatus">Собери 8+ одинаковых символов в любом месте. Символы падают вниз, множители Зевса умножают весь выигрыш.</div>
           <div class="up-mult" id="olWin"></div>
@@ -193,6 +187,22 @@
             <div class="ol-bottom-cell"><span>FREE SPINS</span><b id="olBottomFs">—</b></div>
           </div>
         </div>
+        <!-- Unified Olympus controls bar — ставка, бонус, старт/стоп снизу слота -->
+        <div class="ol-controls-bar">
+          <div class="ol-control-row">
+            <div class="ol-bet-wrap">
+              <span class="ol-bet-label">Ставка</span>
+              <input type="number" id="olBetBar" value="100" min="10" step="10">
+              <span class="ol-bet-cur">₽</span>
+            </div>
+            <label class="ol-bonus-row">
+              <input type="checkbox" id="olBuyBar">
+              <span>Купить бонус ×<span id="olBuyBarMult">100</span></span>
+            </label>
+            <button class="btn btn-primary ol-btn-main" id="olMainBtn">СТАРТ</button>
+          </div>
+          <div class="ol-mult-display" id="olMultBar">×1.00</div>
+        </div>
       </div>
     </section>
 
@@ -200,21 +210,6 @@
     <section class="page" id="page-crash">
       <h2 class="page-title">Краш <span>мультипликатор</span></h2>
       <div class="crash-layout">
-        <div class="panel bet-side">
-          <h3>Ставка</h3>
-          <div class="bet-row">
-            <label for="crashBet">Сумма</label>
-            <input type="number" id="crashBet" value="100" min="10" step="10">
-          </div>
-          <div class="quick-row">
-            <button class="quick" data-act="x2">x2</button>
-            <button class="quick" data-act="half">1/2</button>
-            <button class="quick" data-act="max">MAX</button>
-            <button class="quick" data-act="clear">Сброс</button>
-          </div>
-          <div class="spin-result" id="crashStatus">Сделай ставку и забирай до краша</div>
-          <div class="crash-history" id="crashHistory"></div>
-        </div>
         <div class="panel crash-stage">
           <div class="crash-graph" id="crashGraph">
             <canvas id="crashCanvas" width="700" height="340"></canvas>
@@ -224,21 +219,22 @@
             <div class="crash-mult-label">МНОЖИТЕЛЬ</div>
           </div>
           <div class="crash-result-text" id="crashResultText"></div>
-        </div>
-      </div>
-      <div class="crash-controls-bar">
-        <div class="crash-control-row">
-          <div class="crash-bet-wrap">
-            <label for="crashBetBar">Ставка</label>
-            <input type="number" id="crashBetBar" value="100" min="10" step="10">
+          <!-- Управление внутри прямоугольника слота -->
+          <div class="crash-controls-bar crash-controls-inside">
+            <div class="crash-control-row">
+              <div class="crash-bet-wrap">
+                <label for="crashBetBar">Ставка</label>
+                <input type="number" id="crashBetBar" value="100" min="10" step="10">
+              </div>
+              <label class="crash-auto-row">
+                <input type="checkbox" id="crashAutoCash">
+                <span>Авто-забор ×<input type="number" id="crashAutoMult" value="2.00" min="1.01" step="0.01" style="width:55px"></span>
+              </label>
+              <button class="btn btn-primary btn-crash-main" id="crashMainBtn">СТАВКА</button>
+            </div>
+            <div class="crash-mult-display" id="crashMultBar">×1.00</div>
           </div>
-          <label class="crash-auto-row">
-            <input type="checkbox" id="crashAutoCash">
-            <span>Авто-забор ×<input type="number" id="crashAutoMult" value="2.00" min="1.01" step="0.01" style="width:55px"></span>
-          </label>
-          <button class="btn btn-primary btn-crash-main" id="crashMainBtn">СТАВКА</button>
         </div>
-        <div class="crash-mult-display" id="crashMultBar">×1.00</div>
       </div>
     </section>
 
@@ -386,21 +382,6 @@
           <button class="btn btn-primary" id="cmOpen">ОТКРЫТЬ</button>
           <button class="btn btn-ghost" id="cmAgain" style="display:none">ОТКРЫТЬ ЕЩЁ</button>
           <button class="btn btn-ghost" id="cmTake" style="display:none">ЗАБРАТЬ</button>
-        </div>
-
-        <!-- Unified case controls bar — ставка, бонус, старт снизу слота -->
-        <div class="case-controls-bar">
-          <div class="case-control-row">
-            <div class="case-bet-wrap">
-              <span class="case-bet-label">Ставка</span>
-              <span id="cmCaseBetPrice" class="case-bet-val">0 ₽</span>
-            </div>
-            <label class="case-bonus-row">
-              <input type="checkbox" id="cmCaseBonus">
-              <span>Купить бонус +4% редких</span>
-            </label>
-            <button class="btn btn-primary case-btn-open" id="cmCaseOpenBtn">СТАРТ СЛОТА</button>
-          </div>
         </div>
 
       </div>

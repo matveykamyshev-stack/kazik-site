@@ -1103,7 +1103,7 @@ function openCaseModal(caseId) {
   $('cmTake').style.display = 'none';
   $('cmOpen').style.display = '';
   $('cmBonus').checked = false;
-  $('cmCaseBonus').checked = false;
+
   document.querySelectorAll('.qty-btn').forEach(b => b.classList.toggle('active', +b.dataset.q === cm.qty));
 
   renderContents();
@@ -1144,10 +1144,7 @@ function renderContents() {
     : 'Итого 100%';
   const totalPrice = casePrice(c, bonus) * cm.qty;
   $('cmBonusPrice').textContent = 'Цена: ' + fmt(totalPrice) + ' ₽';
-  $('cmCaseBetPrice').textContent = fmt(totalPrice) + ' ₽';
   $('cmOpen').textContent = 'ОТКРЫТЬ' + (cm.qty > 1 ? ' ×' + cm.qty : '') + ' — ' + fmt(totalPrice) + ' ₽';
-  /* синхронизируем чекбокс бонуса unified бара с основным */
-  $('cmCaseBonus').checked = bonus;
 }
 
 function stripItemHtml(skin) {
@@ -1216,8 +1213,7 @@ function setQty(q) {
   if (c) {
     const bonus = $('cmBonus').checked;
     const totalPrice = casePrice(c, bonus) * q;
-    $('cmOpen').textContent = 'ОТКРЫТЬ' + (q > 1 ? ' ×' + q : '') + ' — ' + fmt(totalPrice) + ' ₽';
-    $('cmCaseBetPrice').textContent = fmt(totalPrice) + ' ₽';
+    $('cmOpen').textContent = 'ОТКРЫТЬ' + (q > 1 ? ' ×' + cm.qty : '') + ' — ' + fmt(totalPrice) + ' ₽';
     renderStripsPreview();
   }
 }
@@ -1829,14 +1825,6 @@ function initButtons() {
   if (cmTake) cmTake.addEventListener('click', closeCaseModal);
   const cmBonus = $('cmBonus');
   if (cmBonus) cmBonus.addEventListener('change', () => { Sfx.click(); renderContents(); });
-  const cmCaseBonus = $('cmCaseBonus');
-  if (cmCaseBonus) cmCaseBonus.addEventListener('change', () => {
-    Sfx.click();
-    $('cmBonus').checked = cmCaseBonus.checked;
-    renderContents();
-  });
-  const cmCaseOpenBtn = $('cmCaseOpenBtn');
-  if (cmCaseOpenBtn) cmCaseOpenBtn.addEventListener('click', () => { Sfx.click(); rollCase(); });
   document.querySelectorAll('.qty-btn').forEach(b => {
     b.addEventListener('click', () => { Sfx.click(); setQty(+b.dataset.q); });
   });
@@ -2442,7 +2430,7 @@ async function olSpin(isFree) {
   let tumbleCount = 0;
 
   await olRender(grid);
-  await sleep(500);
+  await sleep(1500);
 
   for (let step = 0; step < 8; step++) {
     const counts = {};
@@ -2454,7 +2442,7 @@ async function olSpin(isFree) {
     /* подсветка и линии появляются сразу, без длинной остановки */
     await olRender(grid, winSyms.map(s => s.id));
     olBottom(bet * payoutX, bet, isFree ? ol.totalMult : spinMult, tumbleCount);
-    await sleep(700);
+    await sleep(2100);
 
     /* орбы Зевса выпадают на случайных клетках */
     let orbCells = null;
@@ -2471,7 +2459,7 @@ async function olSpin(isFree) {
         olBonusUI();
       });
       await olRender(grid, winSyms.map(s => s.id), orbCells);
-      await sleep(700);
+      await sleep(2100);
     }
 
     winSyms.forEach(s => {
@@ -2490,11 +2478,11 @@ async function olSpin(isFree) {
     ol.cells.forEach((cell, i) => {
       if (winSyms.some(s => s.id === grid[i])) cell.firstElementChild.classList.add('clearing');
     });
-    await sleep(300);
+    await sleep(900);
 
     grid = grid.map(id => winSyms.some(s => s.id === id) ? randomOlSym(isFree, ante) : id);
     await olRender(grid);
-    await sleep(500);
+    await sleep(1500);
   }
 
   const scatterPay = (!isFree && scatterCount >= 4)
@@ -2596,11 +2584,27 @@ function initOlympus() {
   renderOlPaytable();
   olRender(Array.from({ length: 30 }, () => randomOlSym(false, false)));
   olBottom(0, parseInt($('olBet').value, 10) || 100, 1, 0);
-  $('olSpin').addEventListener('click', () => olSpin(false));
+  const mainBtn = $('olMainBtn');
+  if (mainBtn) mainBtn.addEventListener('click', () => {
+    if (ol.spinning) return;
+    const betBar = $('olBetBar');
+    const bet = parseInt(betBar ? betBar.value : $('olBet').value, 10);
+    olSpin(false, bet);
+  });
   const buy = $('olBuyBtn');
   if (buy) buy.addEventListener('click', buyOlBonus);
   const betInput = $('olBet');
-  if (betInput) betInput.addEventListener('input', updateOlPrices);
+  const betBar = $('olBetBar');
+  [betInput, betBar].forEach(el => {
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const v = el.value.replace(/\D/g, '').slice(0, 7);
+      if (v) el.value = v;
+      if (betInput && betBar && el !== betInput) betInput.value = v;
+      if (betInput && betBar && el !== betBar) betBar.value = v;
+      updateOlPrices();
+    });
+  });
   const ante = $('olAnte');
   if (ante) ante.addEventListener('change', updateOlPrices);
   updateOlPrices();
@@ -2670,7 +2674,7 @@ function crashGraphDraw() {
 
 function startCrash() {
   if (crash.crashing) return;
-  const input = $('crashBet');
+  const input = $('crashBetBar') || $('crashBet');
   const bet = parseInt(input.value, 10);
   if (!bet || bet < 1) { showToast('Введите ставку', 'error'); return; }
   if (bet > state.balance) { showToast('Недостаточно средств', 'error'); return; }

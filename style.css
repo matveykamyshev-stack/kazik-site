@@ -643,57 +643,6 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 }
 .case-actions .btn { flex: 1; }
 
-/* Unified case controls bar — ставка, бонус, старт снизу слота */
-.case-controls-bar {
-  margin-top: 16px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px 16px;
-  background: var(--panel);
-  backdrop-filter: blur(10px);
-}
-.case-control-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-.case-bet-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.case-bet-val {
-  font-size: 16px;
-  font-weight: 900;
-  color: var(--gold);
-}
-.case-bonus-row {
-  font-size: 13px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  white-space: nowrap;
-}
-.case-bonus-row input[type="checkbox"] { margin: 0; accent-color: var(--gold); }
-.case-btn-open {
-  flex: 1 1 200px;
-  padding: 14px 0;
-  font-size: 16px;
-  font-weight: 900;
-}
-
-@media (max-width: 560px) {
-  .case-controls-bar { padding: 10px 12px; }
-  .case-control-row { flex-direction: column; align-items: stretch; }
-  .case-bonus-row { justify-content: space-between; width: 100%; }
-  .case-btn-open { width: 100%; }
-}
-
 /* ============================= ИНВЕНТАРЬ ============================= */
 .inv-head {
   display: flex;
@@ -1161,7 +1110,7 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 .ol-pay-note { margin-top: 6px; font-size: 12px; color: var(--muted); opacity: 0.85; }
 
 /* ============================= КРАШ ============================= */
-.crash-layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+.crash-layout { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .crash-layout .bet-side { padding: 16px; gap: 14px; }
 .crash-layout .bet-row label { font-size: 13px; }
 .crash-layout input[type="number"] { padding: 12px 14px; font-size: 16px; }
@@ -1175,7 +1124,7 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
     radial-gradient(800px 500px at 50% 0%, rgba(168, 85, 247, 0.14), rgba(7, 9, 13, 0.95)),
     linear-gradient(180deg, #0b0e15, #07090d);
   border: 1px solid var(--border-strong);
-  padding: 26px 24px 30px;
+  padding: 26px 24px 120px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1254,22 +1203,25 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 .crash-result-text.win { color: var(--green); text-shadow: 0 0 15px rgba(0, 255, 157, 0.4); }
 .crash-result-text.lose { color: var(--red); text-shadow: 0 0 15px rgba(255, 77, 77, 0.4); }
 
-/* Unified crash controls bar — ставка и стоп в одном месте */
-.crash-controls-bar {
-  margin-top: 16px;
+/* Unified crash controls bar — ставка и стоп внутри прямоугольника слота */
+.crash-controls-inside {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
   border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 14px 16px;
-  background: var(--panel);
+  border-radius: 0 0 20px 20px;
+  padding: 12px 24px 16px;
+  background: linear-gradient(180deg, transparent, rgba(7, 9, 13, 0.95));
   backdrop-filter: blur(10px);
-  box-shadow: var(--shadow);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.4);
 }
-.crash-control-row {
+.crash-controls-inside .crash-control-row {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 .crash-bet-wrap {
   display: flex;
@@ -1318,15 +1270,86 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 }
 .crash-mult-display.stop { color: var(--red); text-shadow: 0 0 25px rgba(255, 77, 77, 0.4); }
 
+/* Unified Olympus controls bar — ставка, бонус, старт/стоп снизу слота */
+.ol-controls-bar {
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+}
+.ol-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.ol-bet-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ol-bet-wrap label { margin: 0; white-space: nowrap; }
+.ol-bet-wrap input {
+  width: 110px;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.ol-bet-cur { font-size: 16px; color: var(--gold); }
+.ol-bonus-row {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
+}
+.ol-bonus-row input[type="checkbox"] { margin: 0; accent-color: var(--gold); }
+.ol-bonus-row span { white-space: nowrap; }
+.ol-btn-main {
+  flex: 1 1 220px;
+  padding: 16px 0;
+  font-size: 17px;
+  font-weight: 900;
+}
+.ol-btn-main.stop {
+  background: linear-gradient(135deg, var(--red), #c62828);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(255, 77, 77, 0.35);
+}
+.ol-btn-main.stop:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255, 77, 77, 0.5); }
+.ol-mult-display {
+  text-align: center;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--gold);
+  text-shadow: 0 0 25px rgba(255, 204, 0, 0.4);
+  min-height: 42px;
+}
+.ol-mult-display.stop { color: var(--red); text-shadow: 0 0 25px rgba(255, 77, 77, 0.4); }
+
 @media (max-width: 900px) {
-  .crash-layout { grid-template-columns: 1fr; }
-  .crash-stage { height: auto; min-height: 420px; padding-bottom: 40px; }
+  .crash-layout { display: flex; flex-direction: column; gap: 12px; }
+  .crash-stage { height: auto; min-height: 420px; padding-bottom: 140px; }
   .crash-point { font-size: 48px; }
-  .crash-controls-bar { padding: 12px 14px; }
+  .crash-controls-inside { position: static; border-radius: 0; padding: 12px 20px 16px; background: var(--panel); box-shadow: none; }
   .crash-control-row { flex-direction: column; align-items: stretch; }
   .crash-bet-wrap input { width: 100%; }
   .crash-auto-row { justify-content: space-between; width: 100%; }
   .btn-crash-main { width: 100%; }
+  .ol-controls-bar { padding: 12px 14px; }
+  .ol-control-row { flex-direction: column; align-items: stretch; }
+  .ol-bet-wrap input { width: 100%; }
+  .ol-bonus-row { justify-content: space-between; width: 100%; }
+  .ol-btn-main { width: 100%; }
 }
 
 /* ============================= АДАПТИВ =============================== */
