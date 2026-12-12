@@ -42,6 +42,7 @@
     <button class="tab" data-tab="upgrade">Апгрейд</button>
     <button class="tab" data-tab="mines">Сапёр</button>
     <button class="tab" data-tab="olympus">Олимп</button>
+    <button class="tab" data-tab="crash">Краш</button>
     <button class="tab" data-tab="inventory">Инвентарь</button>
     <button class="tab" data-tab="news">Новости</button>
     <button class="tab" data-tab="account">Аккаунт</button>
@@ -190,6 +191,40 @@
             <div class="ol-bottom-cell"><span>МНОЖИТЕЛЬ</span><b id="olBottomMult">x1</b></div>
             <div class="ol-bottom-cell"><span>ПАДЕНИЯ</span><b id="olBottomTumble">0</b></div>
             <div class="ol-bottom-cell"><span>FREE SPINS</span><b id="olBottomFs">—</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= КРАШ ============================= -->
+    <section class="page" id="page-crash">
+      <h2 class="page-title">Краш <span>мультипликатор</span></h2>
+      <div class="crash-layout">
+        <div class="panel bet-side">
+          <h3>Ставка</h3>
+          <div class="bet-row">
+            <label for="crashBet">Сумма</label>
+            <input type="number" id="crashBet" value="100" min="10" step="10">
+          </div>
+          <div class="quick-row">
+            <button class="quick" data-act="x2">x2</button>
+            <button class="quick" data-act="half">1/2</button>
+            <button class="quick" data-act="max">MAX</button>
+            <button class="quick" data-act="clear">Сброс</button>
+          </div>
+          <button class="btn btn-primary btn-spin" id="crashStart">СТАВКА</button>
+          <button class="btn btn-ghost btn-spin" id="crashCash" style="display:none">ЗАБРАТЬ ×<span id="crashCashMult">1.00</span></button>
+          <div class="spin-result" id="crashStatus">Сделай ставку и забирай до краша</div>
+          <div class="up-mult" id="crashMult">×1.00</div>
+          <div class="crash-history" id="crashHistory"></div>
+        </div>
+        <div class="panel crash-stage">
+          <div class="crash-graph" id="crashGraph">
+            <canvas id="crashCanvas" width="600" height="300"></canvas>
+          </div>
+          <div class="crash-point" id="crashPointDisplay">×1.00</div>
+          <div class="crash-controls" style="margin-top:16px">
+            <span id="crashResultText"></span>
           </div>
         </div>
       </div>

@@ -2547,6 +2547,182 @@ function initOlympus() {
   updateOlPrices();
 }
 
+/* ------------------------------- КРАШ ------------------------------- */
+let crash = {
+  betting: false,
+  crashing: false,
+  multiplier: 1,
+  crashPoint: 1,
+  bet: 0,
+  graph: [],
+  raf: null,
+  t0: 0,
+  history: []
+};
+
+const CRASH_MAX = 1000;
+const CRASH_DURATION = 4000;
+
+function generateCrashPoint() {
+  /* house edge ~1%: 1% шанс сразу на 1.00, иначе классическая crash-формула */
+  if (Math.random() < 0.01) return 1.00;
+  const r = Math.random();
+  let cp = Math.floor(99 / (r * 100) / 0.99) / 100;
+  cp = Math.max(1.00, Math.min(CRASH_MAX, cp));
+  return Math.round(cp * 100) / 100;
+}
+
+function fmtMult(m) { return '×' + m.toFixed(2); }
+
+function varGet(name, fallback) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+
+function renderCrashHistory() {
+  const box = $('crashHistory');
+  if (!box) return;
+  const dots = crash.history.slice().reverse().map(m => {
+    const cls = m < 2.00 ? 'crash' : 'safe';
+    return '<div class="crash-hist-dot ' + cls + '" title="' + fmtMult(m) + '">' + m.toFixed(2) + '</div>';
+  }).join('');
+  box.innerHTML = dots;
+}
+
+function crashGraphDraw() {
+  const c = $('crashCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  if (crash.graph.length < 2) return;
+  ctx.strokeStyle = varGet('--accent', '#00d2ff');
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const maxM = Math.max(...crash.graph.map(p => p.m), crash.crashPoint);
+  const scaleY = (h - 40) / Math.log(maxM + 1);
+  crash.graph.forEach((p, i) => {
+    const x = (p.t / crash.graph[crash.graph.length - 1].t) * (w - 40) + 20;
+    const y = h - 20 - Math.log(p.m + 1) * scaleY;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function startCrash() {
+  if (crash.crashing) return;
+  const input = $('crashBet');
+  const bet = parseInt(input.value, 10);
+  if (!bet || bet < 1) { showToast('Введите ставку', 'error'); return; }
+  if (bet > state.balance) { showToast('Недостаточно средств', 'error'); return; }
+
+  crash.bet = bet;
+  crash.crashPoint = generateCrashPoint();
+  crash.multiplier = 1;
+  crash.graph = [{ t: 0, m: 1 }];
+  crash.betting = true;
+  crash.crashing = true;
+  state.balance -= bet;
+  save();
+
+  $('crashStart').disabled = true;
+  $('crashCash').style.display = '';
+  $('crashCash').disabled = false;
+  $('crashCashMult').textContent = '1.00';
+  $('crashStatus').textContent = 'Игра идёт · забирай до краша';
+  $('crashResultText').textContent = '';
+  $('crashPointDisplay').textContent = fmtMult(1);
+  $('crashPointDisplay').style.color = varGet('--gold', '#ffcc00');
+
+  crash.t0 = performance.now();
+  crashFrame();
+}
+
+function cashOutCrash() {
+  if (!crash.crashing) return;
+  const win = Math.round(crash.bet * crash.multiplier);
+  state.balance += win;
+  state.stats.wins++;
+  state.stats.totalWon += win - crash.bet;
+  crash.history.push(crash.multiplier);
+  if (crash.history.length > 20) crash.history.shift();
+  renderCrashHistory();
+  save();
+  endCrash(win, true);
+}
+
+function endCrash(win, cashed) {
+  crash.crashing = false;
+  crash.betting = false;
+  if (crash.raf) { cancelAnimationFrame(crash.raf); crash.raf = null; }
+  $('crashStart').disabled = false;
+  $('crashCash').style.display = 'none';
+  const res = $('crashResultText');
+  if (cashed) {
+    res.textContent = 'Забрано: +' + fmt(win) + ' ₽';
+    res.style.color = varGet('--green', '#00ff9d');
+    showToast('Краш: вы забрали +' + fmt(win) + ' ₽', 'success');
+  } else {
+    res.textContent = 'КРАШ на ' + fmtMult(crash.crashPoint) + ' · ставка perdu';
+    res.style.color = varGet('--red', '#ff4d4d');
+    showToast('Краш на ' + fmtMult(crash.crashPoint) + ' · -' + fmt(crash.bet) + ' ₽', 'error');
+  }
+  $('crashPointDisplay').textContent = fmtMult(crash.crashPoint);
+}
+
+function crashFrame() {
+  if (!crash.crashing) return;
+  const now = performance.now();
+  const elapsed = now - crash.t0;
+  const progress = Math.min(elapsed / CRASH_DURATION, 1);
+
+  const m = 1 + (crash.crashPoint - 1) * Math.pow(progress, 1.6);
+  crash.multiplier = Math.max(1, Math.round(m * 100) / 100);
+
+  crash.graph.push({ t: elapsed, m: crash.multiplier });
+  if (crash.graph.length > 200) crash.graph.shift();
+
+  $('crashPointDisplay').textContent = fmtMult(crash.multiplier);
+  $('crashCashMult').textContent = crash.multiplier.toFixed(2);
+  crashGraphDraw();
+
+  if (crash.multiplier >= crash.crashPoint) {
+    state.stats.spins++;
+    crash.history.push(crash.crashPoint);
+    if (crash.history.length > 20) crash.history.shift();
+    renderCrashHistory();
+    save();
+    endCrash(0, false);
+    return;
+  }
+
+  crash.raf = requestAnimationFrame(crashFrame);
+}
+
+function initCrash() {
+  const start = $('crashStart');
+  const cash = $('crashCash');
+  const betInput = $('crashBet');
+  if (!start || !cash) return;
+
+  start.addEventListener('click', startCrash);
+  cash.addEventListener('click', cashOutCrash);
+
+  document.querySelectorAll('#page-crash .quick').forEach(b => {
+    b.addEventListener('click', () => {
+      if (crash.crashing) return;
+      const act = b.dataset.act;
+      const cur = parseInt(betInput.value, 10) || 0;
+      let next = cur;
+      if (act === 'x2') next = cur * 2;
+      else if (act === 'half') next = Math.max(10, Math.floor(cur / 2));
+      else if (act === 'max') next = Math.floor(state.balance / 10) * 10;
+      else if (act === 'clear') next = 100;
+      betInput.value = next > 0 ? next : 100;
+    });
+  });
+}
+
 /* ------------------------------- СТАРТ ------------------------------- */
 window.addEventListener('DOMContentLoaded', () => {
   load();
@@ -2564,6 +2740,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initUpgrade();
   initMines();
   initOlympus();
+  initCrash();
   initAuth();
 
   if (currentUser) {
