@@ -2182,7 +2182,7 @@ const OL_ORB_IMGS = [
 ];
 
 let ol = { inited: false, spinning: false, freeLeft: 0, freeBet: 0, totalMult: 0, bonusWinTotal: 0 };
-const MAX_FREE_SPINS = 100; /* Р·Р°С‰РёС‚Р° РѕС‚ Р±РµСЃРєРѕРЅРµС‡РЅС‹С… С„СЂРёСЃРїРёРЅРѕРІ */
+const MAX_FREE_SPINS = 30; /* Р·Р°С‰РёС‚Р° РѕС‚ Р±РµСЃРєРѕРЅРµС‡РЅС‹С… С„СЂРёСЃРїРёРЅРѕРІ */
 
 function olGlyph(id) {
   const g = {
@@ -2225,8 +2225,8 @@ window.olImgFail = function (el) {
 
 function randomOlSym(special, ante) {
   /* РІ Р±РѕРЅСѓСЃРЅС‹С… Р±Р°СЂР°Р±Р°РЅР°С… Рё СЃ Ante Bet Р—РµРІСЃ РІС‹РїР°РґР°РµС‚ С‡Р°С‰Рµ */
-  const scatterChance = (state.gameSettings && state.gameSettings.olScatterChance) ? state.gameSettings.olScatterChance / 100 : 0.045;
-  const p = special ? 0.09 : (ante ? 0.075 : scatterChance);
+  const scatterChance = (state.gameSettings && state.gameSettings.olScatterChance) ? state.gameSettings.olScatterChance / 100 : 0.02;
+  const p = special ? 0.04 : (ante ? 0.03 : scatterChance);
   if (Math.random() < p) return OL_SCATTER;
   let r = Math.random() * OL_WEIGHT_SUM;
   for (let i = 0; i < OL_WEIGHTS.length; i++) {
@@ -2415,14 +2415,14 @@ async function olSpin(isFree) {
     ? bet * (scatterCount >= 6 ? 100 : (scatterCount === 5 ? 5 : 3)) : 0;
 
   if (!isFree && scatterCount >= 4) {
-    ol.freeLeft = Math.min(MAX_FREE_SPINS, ol.freeLeft + 15);
+    ol.freeLeft = Math.min(MAX_FREE_SPINS, ol.freeLeft + 8);
     ol.freeBet = bet;
     ol.totalMult = 0;
     ol.bonusWinTotal = 0;
     addXp(25, 'ol-scatter');
     showToast('Р—РµРІСЃ РґР°СЂРёС‚ 15 FREE SPINS! +25 XP', 'success');
   } else if (isFree && scatterCount >= 3) {
-    ol.freeLeft = Math.min(MAX_FREE_SPINS, ol.freeLeft + 5);
+    ol.freeLeft = Math.min(MAX_FREE_SPINS, ol.freeLeft + 3);
     addXp(15, 'ol-retrigger');
     showToast('+5 FREE SPINS! +15 XP', 'success');
   }
@@ -2569,7 +2569,7 @@ function buyOlBonus() {
   Sfx.click();
   addXp(25, 'ol-buy');
   state.balance -= price;
-  ol.freeLeft = Math.min(MAX_FREE_SPINS, 8);
+  ol.freeLeft = Math.min(MAX_FREE_SPINS, 5);
   ol.freeBet = raw;
   ol.totalMult = 0;
   ol.bonusWinTotal = 0;
@@ -2861,4 +2861,5 @@ window.addEventListener('DOMContentLoaded', () => {
   /* РѕС‚РєСЂС‹С‚РёРµ Р°РґРјРёРЅРєРё РїРѕ С…СЌС€Сѓ: index.html#admin */
   if (location.hash === '#admin' && $('btnAdmin')) $('btnAdmin').click();
 });
+
 
