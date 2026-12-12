@@ -1588,7 +1588,6 @@ function initAdmin() {
   };
   $('admUnlock').addEventListener('click', tryUnlock);
   $('admPassInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
-  $('admHint').textContent = 'Подсказка: пароль по умолчанию — ' + CONFIG.adminPass;
 
   $('admCaseSel').addEventListener('change', renderAdminPool);
   $('admSaveChances').addEventListener('click', saveAdminChances);
