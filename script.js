@@ -2376,7 +2376,7 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 async function olSpin(isFree) {
   if (ol.spinning) return;
   if (isFree && ol.freeLeft <= 0) return;
-  const inputBet = parseInt($('olBet').value, 10);
+  const inputBet = parseInt($('olBetBar').value, 10);
   const ante = !!($('olAnte') && $('olAnte').checked);
   if (!isFree) {
     if (!inputBet || inputBet < 1) { showToast('Введите ставку', 'error'); return; }
@@ -2559,7 +2559,7 @@ function updateOlPrices() {
 
 function buyOlBonus() {
   if (ol.spinning || ol.freeLeft > 0) return;
-  const raw = parseInt($('olBet').value, 10);
+  const raw = parseInt($('olBetBar').value, 10);
   if (!raw || raw < 1) { showToast('Введите ставку', 'error'); return; }
   const price = raw * (state.gameSettings ? state.gameSettings.olBonusPriceMult : 100);
   if (price > state.balance) {
@@ -2584,27 +2584,21 @@ function initOlympus() {
   ol.inited = true;
   renderOlPaytable();
   olRender(Array.from({ length: 30 }, () => randomOlSym(false, false)));
-  olBottom(0, parseInt($('olBet').value, 10) || 100, 1, 0);
+  olBottom(0, parseInt($('olBetBar').value, 10) || 100, 1, 0);
   const mainBtn = $('olMainBtn');
   if (mainBtn) mainBtn.addEventListener('click', () => {
     if (ol.spinning) return;
     const betBar = $('olBetBar');
-    const bet = parseInt(betBar ? betBar.value : $('olBet').value, 10);
+    const bet = parseInt(betBar ? betBar.value : 100, 10);
     olSpin(false, bet);
   });
   const buy = $('olBuyBtn');
   if (buy) buy.addEventListener('click', buyOlBonus);
-  const betInput = $('olBet');
   const betBar = $('olBetBar');
-  [betInput, betBar].forEach(el => {
-    if (!el) return;
-    el.addEventListener('input', () => {
-      const v = el.value.replace(/\D/g, '').slice(0, 7);
-      if (v) el.value = v;
-      if (betInput && betBar && el !== betInput) betInput.value = v;
-      if (betInput && betBar && el !== betBar) betBar.value = v;
-      updateOlPrices();
-    });
+  if (betBar) betBar.addEventListener('input', () => {
+    const v = betBar.value.replace(/\D/g, '').slice(0, 7);
+    if (v) betBar.value = v;
+    updateOlPrices();
   });
   const ante = $('olAnte');
   if (ante) ante.addEventListener('change', updateOlPrices);
@@ -2675,7 +2669,7 @@ function crashGraphDraw() {
 
 function startCrash() {
   if (crash.crashing) return;
-  const input = $('crashBetBar') || $('crashBet');
+  const input = $('crashBetBar');
   const bet = parseInt(input.value, 10);
   if (!bet || bet < 1) { showToast('Введите ставку', 'error'); return; }
   if (bet > state.balance) { showToast('Недостаточно средств', 'error'); return; }
@@ -2801,37 +2795,29 @@ function crashFrame() {
 
 function initCrash() {
   const mainBtn = $('crashMainBtn');
-  const betInput = $('crashBet');
   const betBar = $('crashBetBar');
-  if (!mainBtn) return;
+  if (!mainBtn || !betBar) return;
 
   mainBtn.addEventListener('click', () => {
     if (crash.crashing) { cashOutCrash(); } else { startCrash(); }
   });
 
-  /* синхронизация полей ставки */
-  [betInput, betBar].forEach(el => {
-    if (!el) return;
-    el.addEventListener('input', () => {
-      const v = el.value.replace(/\D/g, '').slice(0, 7);
-      if (v) el.value = v;
-      if (betInput && betBar && el !== betInput) betInput.value = v;
-      if (betInput && betBar && el !== betBar) betBar.value = v;
-    });
+  betBar.addEventListener('input', () => {
+    const v = betBar.value.replace(/\D/g, '').slice(0, 7);
+    if (v) betBar.value = v;
   });
 
   document.querySelectorAll('#page-crash .quick').forEach(b => {
     b.addEventListener('click', () => {
       if (crash.crashing) return;
       const act = b.dataset.act;
-      const cur = parseInt(betInput.value, 10) || 0;
+      const cur = parseInt(betBar.value, 10) || 0;
       let next = cur;
       if (act === 'x2') next = cur * 2;
       else if (act === 'half') next = Math.max(10, Math.floor(cur / 2));
       else if (act === 'max') next = Math.floor(state.balance / 10) * 10;
       else if (act === 'clear') next = 100;
-      betInput.value = next > 0 ? next : 100;
-      if (betBar) betBar.value = betInput.value;
+      betBar.value = next > 0 ? next : 100;
     });
   });
 }
