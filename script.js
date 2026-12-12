@@ -1288,13 +1288,11 @@ async function rollCase() {
   $('cmOpen').disabled = true;
   $('cmOpen').textContent = 'ОТКРЫТИЕ...';
   $('cmResult').classList.remove('show');
-  $('cmAgain').style.display = 'none';
-  $('cmTake').style.display = 'none';
 
   const animations = tracks.map((track, i) => {
     const winX = WIN_INDEX * STEP - winW / 2 + ITEM_W / 2
       + (Math.random() - 0.5) * (ITEM_W * 0.4);
-    return animateStrip(track, WIN_INDEX, winX, 33000 + i * 750, i === 0);
+    return animateStrip(track, WIN_INDEX, winX, 6000 + i * 400, i === 0);
   });
 
   await new Promise(r => setTimeout(r, 60));
@@ -1330,13 +1328,9 @@ async function rollCase() {
   Sfx.win(hasTop);
   /* повышение уровня уже показывает addXp */
 
-  $('cmOpen').style.display = 'none';
-  const again = $('cmAgain');
-  again.style.display = '';
-  again.textContent = 'ОТКРЫТЬ ЕЩЁ ×' + qty + ' — ' + fmt(price) + ' ₽';
-  $('cmTake').style.display = '';
-
   cm.rolling = false;
+  $('cmOpen').disabled = false;
+  $('cmOpen').textContent = 'ОТКРЫТЬ ЕЩЁ ×' + qty + ' — ' + fmt(price) + ' ₽';
   save();
 }
 
@@ -1819,10 +1813,6 @@ function initButtons() {
   if (cmModal) cmModal.addEventListener('click', e => { if (e.target === cmModal) closeCaseModal(); });
   const cmOpen = $('cmOpen');
   if (cmOpen) cmOpen.addEventListener('click', rollCase);
-  const cmAgain = $('cmAgain');
-  if (cmAgain) cmAgain.addEventListener('click', rollCase);
-  const cmTake = $('cmTake');
-  if (cmTake) cmTake.addEventListener('click', closeCaseModal);
   const cmBonus = $('cmBonus');
   if (cmBonus) cmBonus.addEventListener('change', () => { Sfx.click(); renderContents(); });
   document.querySelectorAll('.qty-btn').forEach(b => {
@@ -2430,7 +2420,7 @@ async function olSpin(isFree) {
   let tumbleCount = 0;
 
   await olRender(grid);
-  await sleep(1500);
+  await sleep(300);
 
   for (let step = 0; step < 8; step++) {
     const counts = {};
@@ -2442,7 +2432,7 @@ async function olSpin(isFree) {
     /* подсветка и линии появляются сразу, без длинной остановки */
     await olRender(grid, winSyms.map(s => s.id));
     olBottom(bet * payoutX, bet, isFree ? ol.totalMult : spinMult, tumbleCount);
-    await sleep(2100);
+    await sleep(500);
 
     /* орбы Зевса выпадают на случайных клетках */
     let orbCells = null;
@@ -2459,7 +2449,7 @@ async function olSpin(isFree) {
         olBonusUI();
       });
       await olRender(grid, winSyms.map(s => s.id), orbCells);
-      await sleep(2100);
+      await sleep(500);
     }
 
     winSyms.forEach(s => {
@@ -2478,11 +2468,11 @@ async function olSpin(isFree) {
     ol.cells.forEach((cell, i) => {
       if (winSyms.some(s => s.id === grid[i])) cell.firstElementChild.classList.add('clearing');
     });
-    await sleep(900);
+    await sleep(200);
 
     grid = grid.map(id => winSyms.some(s => s.id === id) ? randomOlSym(isFree, ante) : id);
     await olRender(grid);
-    await sleep(1500);
+    await sleep(300);
   }
 
   const scatterPay = (!isFree && scatterCount >= 4)
