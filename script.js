@@ -563,8 +563,10 @@ function initAuth() {
       $('authRegForm').style.display = reg ? '' : 'none';
     });
   });
-  $('authLoginBtn').addEventListener('click', doLogin);
-  $('authRegBtn').addEventListener('click', doRegister);
+  const authLoginBtn = $('authLoginBtn');
+  if (authLoginBtn) authLoginBtn.addEventListener('click', doLogin);
+  const authRegBtn = $('authRegBtn');
+  if (authRegBtn) authRegBtn.addEventListener('click', doRegister);
   ['loginPass', 'regPass2'].forEach(id => {
     const el = $(id);
     if (el) el.addEventListener('keydown', e => {
@@ -2699,7 +2701,8 @@ function startCrash() {
   $('crashAutoCash').disabled = true;
   $('crashAutoMult').disabled = true;
   $('crashStatus').textContent = 'Игра идёт · забирай до краша';
-  $('crashResultText').textContent = '';
+  const crashResult = $('crashResultText');
+  if (crashResult) crashResult.textContent = '';
   $('crashPointDisplay').textContent = fmtMult(1);
   $('crashPointDisplay').style.color = varGet('--gold', '#ffcc00');
   $('crashMultBar').textContent = fmtMult(1);
