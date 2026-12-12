@@ -2387,6 +2387,12 @@ async function olSpin(isFree) {
                      : (ante ? Math.round(inputBet * 1.25) : inputBet);
 
   ol.spinning = true;
+  const olMainBtn = $('olMainBtn');
+  if (olMainBtn) {
+    olMainBtn.textContent = 'СТОП';
+    olMainBtn.classList.add('stop');
+    olMainBtn.disabled = false;
+  }
   addXp(isFree ? 2 : 5, isFree ? 'ol-free-spin' : 'ol-spin');
   if (!isFree) state.balance -= bet;
   save();
@@ -2519,6 +2525,11 @@ async function olSpin(isFree) {
     olBonusUI();
     $('olSpin').disabled = false;
     if ($('olBuyBtn')) $('olBuyBtn').disabled = false;
+  }
+  const olMainBtnEnd = $('olMainBtn');
+  if (olMainBtnEnd) {
+    olMainBtnEnd.textContent = 'СТАРТ';
+    olMainBtnEnd.classList.remove('stop');
   }
 }
 
@@ -2763,6 +2774,8 @@ function crashFrame() {
   if (crash.multiplier >= crash.autoMult && crash.multiplier > 1) {
     $('crashMultBar').classList.add('stop');
   }
+  const mainBtn = $('crashMainBtn');
+  if (mainBtn) mainBtn.textContent = 'ЗАБРАТЬ ×' + crash.multiplier.toFixed(2);
   crashGraphDraw();
 
   /* авто-забор при достижении целевого коэффициента */

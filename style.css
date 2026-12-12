@@ -1248,9 +1248,9 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 .crash-auto-row input[type="checkbox"] { margin: 0; }
 .crash-auto-row span { white-space: nowrap; }
 .btn-crash-main {
-  flex: 1 1 180px;
-  padding: 12px 0;
-  font-size: 15px;
+  flex: 1 1 160px;
+  padding: 10px 0;
+  font-size: 14px;
   font-weight: 900;
 }
 .btn-crash-main.stop {
@@ -1314,9 +1314,9 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 .ol-bonus-row input[type="checkbox"] { margin: 0; accent-color: var(--gold); }
 .ol-bonus-row span { white-space: nowrap; }
 .ol-btn-main {
-  flex: 1 1 180px;
-  padding: 12px 0;
-  font-size: 15px;
+  flex: 1 1 160px;
+  padding: 10px 0;
+  font-size: 14px;
   font-weight: 900;
 }
 .ol-btn-main.stop {
