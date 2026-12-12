@@ -2666,6 +2666,8 @@ function startCrash() {
   crash.graph = [{ t: 0, m: 1 }];
   crash.betting = true;
   crash.crashing = true;
+  crash.autoCash = $('crashAutoCash') && $('crashAutoCash').checked;
+  crash.autoMult = parseFloat($('crashAutoMult').value) || 2.00;
   state.balance -= bet;
   save();
 
@@ -2692,10 +2694,11 @@ function cashOutCrash() {
   if (crash.history.length > 20) crash.history.shift();
   renderCrashHistory();
   save();
-  endCrash(win, true);
+  endCrash(win, true, crash.autoCash);
+  crash.autoCash = false;
 }
 
-function endCrash(win, cashed) {
+function endCrash(win, cashed, autoCashed) {
   crash.crashing = false;
   crash.betting = false;
   if (crash.raf) { cancelAnimationFrame(crash.raf); crash.raf = null; }
@@ -2703,9 +2706,14 @@ function endCrash(win, cashed) {
   $('crashCash').style.display = 'none';
   const res = $('crashResultText');
   if (cashed) {
-    res.textContent = 'Забрано: +' + fmt(win) + ' ₽';
+    if (autoCashed) {
+      res.textContent = 'Авто-забор ×' + crash.multiplier.toFixed(2) + ': +' + fmt(win) + ' ₽';
+      showToast('Авто-забор: +' + fmt(win) + ' ₽', 'success');
+    } else {
+      res.textContent = 'Забрано: +' + fmt(win) + ' ₽';
+      showToast('Краш: вы забрали +' + fmt(win) + ' ₽', 'success');
+    }
     res.style.color = varGet('--green', '#00ff9d');
-    showToast('Краш: вы забрали +' + fmt(win) + ' ₽', 'success');
   } else {
     res.textContent = 'КРАШ на ' + fmtMult(crash.crashPoint) + ' · ставка perdu';
     res.style.color = varGet('--red', '#ff4d4d');
@@ -2729,6 +2737,13 @@ function crashFrame() {
   $('crashPointDisplay').textContent = fmtMult(crash.multiplier);
   $('crashCashMult').textContent = crash.multiplier.toFixed(2);
   crashGraphDraw();
+
+  /* авто-забор при достижении целевого коэффициента */
+  if (crash.autoCash && crash.multiplier >= crash.autoMult) {
+    crash.autoCash = false;
+    cashOutCrash();
+    return;
+  }
 
   if (crash.multiplier >= crash.crashPoint) {
     state.stats.spins++;
