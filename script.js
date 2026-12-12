@@ -2597,6 +2597,13 @@ function initOlympus() {
     const bet = parseInt(betBar ? betBar.value : 100, 10);
     olSpin(false, bet);
   });
+  if (mainBtn) mainBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (ol.spinning) return;
+    const betBar = $('olBetBar');
+    const bet = parseInt(betBar ? betBar.value : 100, 10);
+    olSpin(false, bet);
+  }, { passive: false });
   const buy = $('olBuyBtn');
   if (buy) buy.addEventListener('click', buyOlBonus);
   const betBar = $('olBetBar');
@@ -2808,6 +2815,10 @@ function initCrash() {
   mainBtn.addEventListener('click', () => {
     if (crash.crashing) { cashOutCrash(); } else { startCrash(); }
   });
+  mainBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (crash.crashing) { cashOutCrash(); } else { startCrash(); }
+  }, { passive: false });
 
   betBar.addEventListener('input', () => {
     const v = betBar.value.replace(/\D/g, '').slice(0, 7);
