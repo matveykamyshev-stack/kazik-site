@@ -2378,7 +2378,7 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 async function olSpin(isFree) {
   if (ol.spinning) return;
   if (isFree && ol.freeLeft <= 0) return;
-  const inputBet = parseInt($('olBet').value, 10);
+  const inputBet = parseInt($('olBetBar').value, 10);
   const ante = !!($('olAnte') && $('olAnte').checked);
   if (!isFree) {
     if (!inputBet || inputBet < 1) { showToast('Введите ставку', 'error'); return; }
