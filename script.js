@@ -342,7 +342,8 @@ function stateFromUser(u) {
     inventory: Array.isArray(u.inventory) ? u.inventory : [],
     stats: Object.assign(defaultState().stats, u.stats || {}),
     sound: u.sound !== false,
-    overrides: Object.assign({ cases: {} }, u.overrides || {})
+    overrides: Object.assign({ cases: {} }, u.overrides || {}),
+    gameSettings: u.gameSettings || def.gameSettings
   };
 }
 
@@ -355,6 +356,7 @@ function save() {
     currentUser.stats = state.stats;
     currentUser.sound = state.sound;
     currentUser.overrides = state.overrides;
+    currentUser.gameSettings = state.gameSettings;
     saveDb();
   }
   try { localStorage.setItem(DATA_KEY, JSON.stringify(state)); } catch (e) {}
@@ -373,6 +375,7 @@ function load() {
       pendingState = Object.assign(def, d);
       pendingState.stats = Object.assign(defaultState().stats, d.stats || {});
       pendingState.overrides = Object.assign({ cases: {} }, d.overrides || {});
+      pendingState.gameSettings = d.gameSettings || def.gameSettings;
       if (d.version !== STATE_VERSION && Array.isArray(d.users)) {
         const g = d.users.find(u => u.id === 'guest');
         if (g) {
