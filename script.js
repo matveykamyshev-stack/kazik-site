@@ -267,13 +267,14 @@ function defaultState() {
     xp: 0,
     level: 1,
     inventory: [],           // {uid, skinId, at}
-    stats: { opens: 0, spins: 0, wins: 0, totalWon: 0, bestDrop: null },
+    stats: { opens: 0, spins: 0, wins: 0, totalWon: 0, bestDrop: null, caseWon: 0 },
     sound: true,
     overrides: { cases: {} }, // {caseId: {skinId: chance}}
     gameSettings: {
       rouletteDuration: 8000,      // мс анимации рулетки
       olBonusPriceMult: 100,       // цена покупки бонуса Олимпа (х от ставки)
-      olScatterChance: 4.5         // шанс скэттера Зевса в обычном спине, %
+      olScatterChance: 4.5,        // шанс скэттера Зевса в обычном спине, %
+      caseWinChance: 40            // шанс (%) что редкий+ дроп выпадет из кейса
     }
   };
 }
@@ -343,7 +344,7 @@ function stateFromUser(u) {
     stats: Object.assign(defaultState().stats, u.stats || {}),
     sound: u.sound !== false,
     overrides: Object.assign({ cases: {} }, u.overrides || {}),
-    gameSettings: u.gameSettings || def.gameSettings
+    gameSettings: Object.assign({}, def.gameSettings, u.gameSettings || {})
   };
 }
 
@@ -375,7 +376,7 @@ function load() {
       pendingState = Object.assign(def, d);
       pendingState.stats = Object.assign(defaultState().stats, d.stats || {});
       pendingState.overrides = Object.assign({ cases: {} }, d.overrides || {});
-      pendingState.gameSettings = d.gameSettings || def.gameSettings;
+      pendingState.gameSettings = Object.assign({}, def.gameSettings, d.gameSettings || {});
       if (d.version !== STATE_VERSION && Array.isArray(d.users)) {
         const g = d.users.find(u => u.id === 'guest');
         if (g) {
@@ -1035,6 +1036,23 @@ function adjustedPool(c, bonus) {
       high.forEach(p => { p.chance = p.chance + CONFIG.bonus.shiftPercent * (p.chance / highSum); });
     }
   }
+  /* уменьшаем шансы на редкие+ предметы согласно настройке процента побед */
+  const wc = (state.gameSettings && typeof state.gameSettings.caseWinChance === 'number')
+    ? state.gameSettings.caseWinChance / 100 : 0.4;
+  if (wc < 1) {
+    const high = pool.filter(p => !LOW_RARITIES.includes(p.skin.rarity));
+    const low = pool.filter(p => LOW_RARITIES.includes(p.skin.rarity));
+    const highSum = high.reduce((s, p) => s + p.chance, 0);
+    const lowSum = low.reduce((s, p) => s + p.chance, 0);
+    if (highSum > 0 && lowSum > 0) {
+      const targetHigh = highSum * wc;
+      const scale = targetHigh / highSum;
+      high.forEach(p => { p.chance = Math.max(0.01, p.chance * scale); });
+      const newHighSum = high.reduce((s, p) => s + p.chance, 0);
+      const added = highSum - newHighSum;
+      low.forEach(p => { p.chance = p.chance + added * (p.chance / lowSum); });
+    }
+  }
   return pool;
 }
 
@@ -1197,7 +1215,7 @@ function setQty(q) {
   }
 }
 
-function renderCaseResult(wins, xpTotal) {
+function renderCaseResult(wins, xpTotal, roundWon) {
   const grid = $('cmResGrid');
   const sorted = wins.slice().sort((a, b) => b.price - a.price);
   grid.className = 'result-grid' + (wins.length === 1 ? ' single' : '');
@@ -1209,7 +1227,17 @@ function renderCaseResult(wins, xpTotal) {
     '</div>'
   ).join('');
   $('cmResXp').textContent = '+' + xpTotal + ' XP';
-  $('cmResult').classList.add('show');
+  const res = $('cmResult');
+  const wonEl = res.querySelector('.cm-res-won');
+  if (wonEl) {
+    wonEl.textContent = roundWon > 0
+      ? 'Выигрыш этого прокрута: +' + fmt(roundWon) + ' ₽'
+      : 'Выигрыша нет';
+    wonEl.style.color = roundWon > 0 ? varGet('--gold', '#ffcc00') : varGet('--muted', '#8b94a7');
+  }
+  const totalEl = res.querySelector('.cm-res-total');
+  if (totalEl) totalEl.textContent = 'Общий выигрыш с кейсов: ' + fmt(state.stats.caseWon) + ' ₽';
+  res.classList.add('show');
 }
 
 async function rollCase() {
@@ -1263,7 +1291,7 @@ async function rollCase() {
   const animations = tracks.map((track, i) => {
     const winX = WIN_INDEX * STEP - winW / 2 + ITEM_W / 2
       + (Math.random() - 0.5) * (ITEM_W * 0.4);
-    return animateStrip(track, WIN_INDEX, winX, 11000 + i * 250, i === 0);
+    return animateStrip(track, WIN_INDEX, winX, 33000 + i * 750, i === 0);
   });
 
   await new Promise(r => setTimeout(r, 60));
@@ -1276,10 +1304,13 @@ async function rollCase() {
 
   /* выдача */
   const now = Date.now();
+  let roundWon = 0;
   wins.forEach(skin => {
     state.inventory.push({ uid: now + '_' + Math.floor(Math.random() * 1e6), skinId: skin.id, at: now });
     state.stats.opens++;
+    if (!LOW_RARITIES.includes(skin.rarity)) roundWon += skin.price;
   });
+  state.stats.caseWon += roundWon;
   const bestBefore = state.stats.bestDrop ? (getSkin(state.stats.bestDrop.skinId) || { price: 0 }).price : 0;
   const bestNow = wins.reduce((m, s) => (s.price > m.price ? s : m), wins[0]);
   if (bestNow.price > bestBefore) state.stats.bestDrop = { skinId: bestNow.id, at: now };
@@ -1288,7 +1319,7 @@ async function rollCase() {
   save();
 
   /* результат */
-  renderCaseResult(wins, xpRes.gain);
+  renderCaseResult(wins, xpRes.gain, roundWon);
 
   const hasEpicPlus = wins.some(s => ['Эпический', 'Легендарный', 'Мифический'].includes(s.rarity));
   const hasTop = wins.some(s => ['Легендарный', 'Мифический'].includes(s.rarity));
@@ -1721,6 +1752,7 @@ function renderAdminSettings() {
   $('olBonusPriceMult').value = gs.olBonusPriceMult || 100;
   $('rouletteSpeed').value = Math.round((gs.rouletteDuration || 8000) / 1000);
   $('olScatterChance').value = (gs.olScatterChance || 4.5).toFixed(1);
+  $('caseWinChance').value = gs.caseWinChance || 40;
 }
 
 function initAdminSettings() {
@@ -1750,6 +1782,15 @@ function initAdminSettings() {
     save(); saveDb();
     renderAdminSettings();
     showToast('Шанс скэттера сохранён: ' + v + '%', 'success');
+  });
+  $('admSetCaseWinChance').addEventListener('click', () => {
+    const v = parseInt($('caseWinChance').value, 10);
+    if (isNaN(v) || v < 0 || v > 100) { showToast('Введите процент 0–100', 'error'); return; }
+    state.gameSettings = state.gameSettings || {};
+    state.gameSettings.caseWinChance = v;
+    save(); saveDb();
+    renderAdminSettings();
+    showToast('Шанс победы в кейсах сохранён: ' + v + '%', 'success');
   });
 }
 
