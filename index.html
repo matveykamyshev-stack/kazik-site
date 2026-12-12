@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>223skins — кейсы и рулетка CS2</title>
+  <meta name="description" content="223skins — локальный сайт с кейсами CS2 и рулеткой. Реальные скины, уровни, XP.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307090d'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%2300d2ff' stroke-width='3'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='900' font-size='22' fill='%2300d2ff' text-anchor='middle'%3E223%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="bg"></div>
+
+  <!-- ============================ ШАПКА ============================ -->
+  <header class="site-header">
+    <a class="logo" href="index.html">223<span>SKINS</span></a>
+
+    <div class="lvl-chip" title="XP за дропы: Обычный 10 · Редкий 25 · Эпический 50 · Легендарный 100 · Мифический 250">
+      <div class="lvl-num">LVL <b id="lvlNum">1</b></div>
+      <div class="xp-wrap"><div class="xp-bar" id="xpBar"></div></div>
+      <div class="xp-text" id="xpText">0/100 XP</div>
+    </div>
+
+    <div class="header-right">
+      <div class="balance-chip">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><circle cx="12" cy="12" r="9" opacity="0.25"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="currentColor">₽</text></svg>
+        <b id="balance">0</b>
+        <button class="btn-add" id="btnDeposit" title="Пополнить баланс">+</button>
+      </div>
+      <button class="icon-btn" id="btnSound" title="Звук вкл/выкл"></button>
+      <button class="icon-btn" id="btnAdmin" title="Админ-панель">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================ ТАБЫ ============================= -->
+  <nav class="tabs">
+    <button class="tab" data-tab="roulette">Рулетка</button>
+    <button class="tab active" data-tab="cases">Кейсы</button>
+    <button class="tab" data-tab="upgrade">Апгрейд</button>
+    <button class="tab" data-tab="mines">Сапёр</button>
+    <button class="tab" data-tab="olympus">Олимп</button>
+    <button class="tab" data-tab="inventory">Инвентарь</button>
+    <button class="tab" data-tab="news">Новости</button>
+    <button class="tab" data-tab="account">Аккаунт</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- ========================= РУЛЕТКА ========================= -->
+    <section class="page" id="page-roulette">
+      <div class="roulette-layout">
+        <div class="wheel-wrap" id="wheelWrap">
+          <canvas id="wheelCanvas" width="460" height="460"></canvas>
+          <div class="wheel-result" id="wheelResult"></div>
+        </div>
+
+        <div class="bet-side panel">
+          <h3>Ставка</h3>
+
+          <div class="bet-chips">
+            <button class="bet-chip red active" data-color="red">КРАСНОЕ <span>x2</span></button>
+            <button class="bet-chip black" data-color="black">ЧЁРНОЕ <span>x2</span></button>
+            <button class="bet-chip green" data-color="green">ЗЕЛЁНОЕ <span>x14</span></button>
+          </div>
+
+          <div class="bet-row">
+            <label for="betAmount">Сумма</label>
+            <input type="number" id="betAmount" value="100" min="10" step="10">
+          </div>
+
+          <div class="quick-row">
+            <button class="quick" data-act="x2">x2</button>
+            <button class="quick" data-act="half">1/2</button>
+            <button class="quick" data-act="max">MAX</button>
+            <button class="quick" data-act="clear">Сброс</button>
+          </div>
+
+          <button class="btn btn-primary btn-spin" id="btnSpin">КРУТИТЬ</button>
+
+          <div class="spin-result" id="spinResult">Сделай ставку и крути</div>
+          <div class="history" id="spinHistory"></div>
+          <div class="roulette-stats" id="rouletteStats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================== КЕЙСЫ ========================== -->
+    <section class="page active" id="page-cases">
+      <h2 class="page-title">Кейсы <span>со скинами</span></h2>
+      <div class="cases-grid" id="casesGrid"></div>
+    </section>
+
+    <!-- ========================== АПГРЕЙД ======================== -->
+    <section class="page" id="page-upgrade">
+      <h2 class="page-title">Апгрейд <span>предметов</span></h2>
+      <div class="upgrade-layout">
+        <div class="panel up-col">
+          <h4>Ставка — предметы из инвентаря</h4>
+          <div class="up-items" id="upInv"></div>
+          <div class="up-stake-info" id="upStakeInfo">Ставка: <b>0 ₽</b></div>
+          <div class="bet-row">
+            <label for="upMoney">Добавить ₽</label>
+            <input type="number" id="upMoney" value="0" min="0">
+          </div>
+        </div>
+
+        <div class="panel up-center">
+          <canvas id="upWheel" width="300" height="300"></canvas>
+          <div class="up-chance" id="upChance">—</div>
+          <div class="up-mult" id="upMult"></div>
+          <button class="btn btn-primary" id="upBtn" disabled>АПГРЕЙД</button>
+          <div class="spin-result" id="upResult"></div>
+        </div>
+
+        <div class="panel up-col">
+          <h4>Цель — что получишь при успехе</h4>
+          <div class="up-items" id="upTargets"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== САПЁР ========================= -->
+    <section class="page" id="page-mines">
+      <h2 class="page-title">Сапёр</h2>
+      <div class="mines-layout">
+        <div class="panel bet-side">
+          <h3>Ставка</h3>
+          <div class="bet-row">
+            <label for="minesBet">Сумма</label>
+            <input type="number" id="minesBet" value="100" min="10" step="10">
+          </div>
+          <div class="bet-row">
+            <label for="minesBombs">Мины</label>
+            <select class="adm-select" id="minesBombs">
+              <option value="3">3 мины — легко</option>
+              <option value="5" selected>5 мин — средне</option>
+              <option value="10">10 мин — хардкор</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-spin" id="minesStart">ИГРАТЬ</button>
+          <button class="btn btn-ghost" id="minesCash" style="display:none">ЗАБРАТЬ</button>
+          <div class="spin-result" id="minesStatus">Открывай плитки: каждая безопасная повышает множитель. Мина — конец раунда.</div>
+          <div id="minesNext"></div>
+        </div>
+        <div class="panel" style="padding:18px">
+          <div class="mines-grid" id="minesGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= ВОРАТА ОЛИМПА ===================== -->
+    <section class="page" id="page-olympus">
+      <h2 class="page-title">Врата <span>Олимпа</span></h2>
+      <div class="olympus-layout">
+        <div class="panel bet-side">
+          <h3>Ставка</h3>
+          <div class="bet-row">
+            <label for="olBet">Сумма</label>
+            <input type="number" id="olBet" value="100" min="10" step="10">
+          </div>
+          <button class="btn btn-primary btn-spin" id="olSpin">КРУТИТЬ</button>
+          <button class="btn btn-buy" id="olBuyBtn">КУПИТЬ БОНУС — 10 000 ₽</button>
+          <label class="bonus-row" style="margin:0; padding:10px 12px; font-size:12.5px">
+            <input type="checkbox" id="olAnte">
+            <span class="bonus-text">Ante Bet <b>x1.25</b> <i>— больше Зевса на барабанах</i></span>
+          </label>
+          <div id="olCostHint" style="font-size:11.5px; color:var(--gold); min-height:14px"></div>
+          <div class="spin-result" id="olStatus">Собери 8+ одинаковых символов в любом месте. Символы падают вниз, множители Зевса умножают весь выигрыш.</div>
+          <div class="up-mult" id="olWin"></div>
+          <div class="ol-paytable" id="olPaytable"></div>
+        </div>
+        <div class="ol-stage">
+          <div class="ol-bonus-banner" id="olBonusBanner">
+            <span>БОНУСНАЯ ИГРА</span>
+            <b><span id="olBonusCount">15</span> FREE SPINS</b>
+            <span>ОБЩИЙ МНОЖИТЕЛЬ <b id="olBonusMult">x1</b></span>
+          </div>
+
+          <div class="ol-top-banner">
+            <img src="img/olymp/logo_banner.png" alt="Gates of Olympus">
+          </div>
+
+          <div class="ol-grid-wrap">
+            <div class="ol-grid" id="olGrid"></div>
+            <div class="ol-lines" id="olLines"></div>
+          </div>
+
+          <div class="ol-bottom-bar">
+            <div class="ol-bottom-cell"><span>ВЫИГРЫШ</span><b id="olBottomWin">0 ₽</b></div>
+            <div class="ol-bottom-cell"><span>СТАВКА</span><b id="olBottomBet">100 ₽</b></div>
+            <div class="ol-bottom-cell"><span>МНОЖИТЕЛЬ</span><b id="olBottomMult">x1</b></div>
+            <div class="ol-bottom-cell"><span>ПАДЕНИЯ</span><b id="olBottomTumble">0</b></div>
+            <div class="ol-bottom-cell"><span>FREE SPINS</span><b id="olBottomFs">—</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= ИНВЕНТАРЬ ======================= -->
+    <section class="page" id="page-inventory">
+      <div class="inv-head">
+        <h2 class="page-title" style="margin-bottom:0">Инвентарь</h2>
+        <div id="invStats"></div>
+      </div>
+      <div class="inventory-grid" id="inventoryGrid"></div>
+      <div id="invTotal"></div>
+    </section>
+
+    <!-- ========================== НОВОСТИ ======================== -->
+    <section class="page" id="page-news">
+      <h2 class="page-title">Новости <span>223skins</span></h2>
+      <div class="news-feed"></div>
+    </section>
+
+    <!-- ========================== АККАУНТ ========================= -->
+    <section class="page" id="page-account">
+      <h2 class="page-title">Аккаунт</h2>
+      <div class="account-layout">
+        <div class="panel acc-card">
+          <div class="acc-avatar" id="accAvatarText">?</div>
+          <div class="acc-name" id="accLogin">—</div>
+          <div class="acc-email" id="accEmail">—</div>
+          <div class="acc-badges">
+            <span>LVL <b id="accLevel">1</b></span>
+            <span id="accXp">0/100 XP</span>
+          </div>
+          <div class="acc-balance"><span>Баланс</span><b id="accBalance">0 ₽</b></div>
+          <div class="acc-date">На сайте с <span id="accRegDate">—</span></div>
+          <div class="acc-stats" id="accStats"></div>
+          <div class="acc-actions">
+            <button class="btn btn-ghost" id="accPermsBtn">Разрешения</button>
+            <button class="btn btn-danger" id="accLogoutBtn">Выйти</button>
+          </div>
+        </div>
+
+        <div class="panel acc-edit">
+          <h4>Редактировать профиль</h4>
+          <label>Логин</label>
+          <input id="profLogin" type="text" maxlength="30" autocomplete="username">
+          <label>Почта</label>
+          <input id="profEmail" type="email" maxlength="80" autocomplete="email">
+          <label>Текущий пароль <small>(только при смене)</small></label>
+          <input id="profOldPass" type="password" autocomplete="current-password" placeholder="••••••">
+          <label>Новый пароль <small>(оставь пустым, чтобы не менять)</small></label>
+          <input id="profNewPass" type="password" autocomplete="new-password" placeholder="••••••">
+          <button class="btn btn-primary" id="profSaveBtn">СОХРАНИТЬ ПРОФИЛЬ</button>
+
+          <div class="acc-db">
+            <h4>База пользователей: <span id="accDbCount">0</span></h4>
+            <div class="acc-users" id="accUsersList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================= ЭКРАН ВХОДА ========================= -->
+  <div class="auth-overlay open" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-logo">223<span>SKINS</span></div>
+      <p class="auth-sub">Войди в аккаунт или зарегистрируйся, чтобы начать игру</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth="login">Вход</button>
+        <button class="auth-tab" data-auth="register">Регистрация</button>
+      </div>
+      <div class="auth-form" id="authLoginForm">
+        <input id="loginId" type="text" placeholder="Логин или почта" autocomplete="username">
+        <input id="loginPass" type="password" placeholder="Пароль" autocomplete="current-password">
+        <button class="btn btn-primary" id="authLoginBtn">ВОЙТИ</button>
+      </div>
+      <div class="auth-form" id="authRegForm" style="display:none">
+        <input id="regLogin" type="text" placeholder="Логин" autocomplete="username">
+        <input id="regEmail" type="email" placeholder="Почта" autocomplete="email">
+        <input id="regPass" type="password" placeholder="Пароль (от 6 символов)" autocomplete="new-password">
+        <input id="regPass2" type="password" placeholder="Повтори пароль" autocomplete="new-password">
+        <button class="btn btn-primary" id="authRegBtn">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+      </div>
+      <p class="auth-note">Данные хранятся только в твоём браузере — локальная база пользователей.</p>
+    </div>
+  </div>
+
+  <!-- ======================= РАЗРЕШЕНИЯ ========================= -->
+  <div class="modal" id="permModal">
+    <div class="modal-window" style="max-width:460px">
+      <div class="modal-head">
+        <h3>Разрешения 223skins</h3>
+      </div>
+      <div class="perm-body">
+        <p>Разреши действия один раз — мы больше не будем спрашивать.</p>
+        <label><input type="checkbox" checked disabled> Сохранять профиль и прогресс в браузере</label>
+        <label><input type="checkbox" checked disabled> Использовать игры и демо-оплату</label>
+        <label><input type="checkbox" id="permSound" checked> Воспроизводить звуки</label>
+        <label><input type="checkbox" id="permNotify"> Уведомления браузера о выигрышах</label>
+        <button class="btn btn-primary" id="permAllowBtn">РАЗРЕШИТЬ ВСЁ И ПРОДОЛЖИТЬ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= МОДАЛКА КЕЙСА ====================== -->
+  <div class="modal" id="caseModal">
+    <div class="modal-window">
+      <div class="modal-head">
+        <h3 id="cmTitle">Кейс</h3>
+        <button class="modal-close" id="cmClose" title="Закрыть">✕</button>
+      </div>
+      <div class="case-modal-body">
+
+        <div class="contents-head">
+          <span>Содержимое и шансы</span>
+          <span id="cmChancesNote"></span>
+        </div>
+        <div class="contents-strip" id="cmContents"></div>
+
+        <label class="bonus-row">
+          <input type="checkbox" id="cmBonus">
+          <span class="bonus-text">Бонус <b>+4%</b> к редким дропам <i>(наценка +25% к цене)</i></span>
+          <span class="bonus-price" id="cmBonusPrice"></span>
+        </label>
+
+        <div class="qty-row">
+          <span class="qty-label">Количество:</span>
+          <button class="qty-btn active" data-q="1">×1</button>
+          <button class="qty-btn" data-q="2">×2</button>
+          <button class="qty-btn" data-q="3">×3</button>
+          <button class="qty-btn" data-q="6">×6</button>
+          <button class="qty-btn" data-q="10">×10</button>
+        </div>
+
+        <div class="strips-stack" id="cmStrips"></div>
+
+        <div class="case-result" id="cmResult">
+          <div class="cr-label">Вы выиграли <span class="cr-xp" id="cmResXp"></span></div>
+          <div class="result-grid" id="cmResGrid"></div>
+        </div>
+
+        <div class="case-actions">
+          <button class="btn btn-primary" id="cmOpen">ОТКРЫТЬ</button>
+          <button class="btn btn-ghost" id="cmAgain" style="display:none">ОТКРЫТЬ ЕЩЁ</button>
+          <button class="btn btn-ghost" id="cmTake" style="display:none">ЗАБРАТЬ</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= ПОПОЛНЕНИЕ ========================= -->
+  <div class="modal" id="depModal">
+    <div class="modal-window" style="max-width:480px">
+      <div class="modal-head">
+        <h3>Пополнить баланс</h3>
+        <button class="modal-close" id="depClose" title="Закрыть">✕</button>
+      </div>
+
+      <div class="dep-body" id="depBody">
+        <div class="dep-amount-label">Сумма пополнения</div>
+        <div class="dep-amount-wrap">
+          <input type="number" id="depAmount" placeholder="0" min="1" value="1000">
+          <span class="dep-cur">₽</span>
+        </div>
+        <div class="dep-quick-row">
+          <button class="dep-quick" data-v="500">500</button>
+          <button class="dep-quick" data-v="1000">1 000</button>
+          <button class="dep-quick" data-v="3000">3 000</button>
+          <button class="dep-quick" data-v="10000">10 000</button>
+        </div>
+
+        <div class="dep-section-title">Способ оплаты</div>
+        <div class="pay-methods" id="payMethods">
+          <button class="pay-method active" data-method="card">
+            <span class="pm-icon pm-card"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></span>
+            <span class="pm-text"><b>Банковская карта</b><small>Visa · Mastercard · МИР</small></span>
+            <span class="pm-check"></span>
+          </button>
+          <button class="pay-method" data-method="sbp">
+            <span class="pm-icon pm-sbp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13 2 L4 14 h6 l-1 8 9 -12 h-6 z"/></svg></span>
+            <span class="pm-text"><b>СБП</b><small>Оплата через приложение банка</small></span>
+            <span class="pm-check"></span>
+          </button>
+          <button class="pay-method" data-method="yoomoney">
+            <span class="pm-icon pm-yoo"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="12" r="9" opacity=".35"/><path d="M6 11h9v2H6zM11 6h2v12h-2z"/></svg></span>
+            <span class="pm-text"><b>ЮMoney</b><small>Кошелёк или телефон</small></span>
+            <span class="pm-check"></span>
+          </button>
+          <button class="pay-method" data-method="webmoney">
+            <span class="pm-icon pm-wm"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 16V8h5a3 3 0 0 1 0 6H8m5 0 4 4"/></svg></span>
+            <span class="pm-text"><b>WebMoney</b><small>WMR · WMZ</small></span>
+            <span class="pm-check"></span>
+          </button>
+          <button class="pay-method" data-method="crypto">
+            <span class="pm-icon pm-crypto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h13l3 3-3 3H4z"/><path d="M7 13h13l-3 3H4"/></svg></span>
+            <span class="pm-text"><b>USDT TRC20</b><small>Криптовалюта</small></span>
+            <span class="pm-check"></span>
+          </button>
+        </div>
+
+        <div class="pay-card-form" id="payCardForm">
+          <div class="pc-head">
+            <span>Данные карты</span>
+            <button class="test-card" id="depTestCard" type="button">Тестовые данные</button>
+          </div>
+          <input id="cardNumber" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="off">
+          <div class="pc-row">
+            <input id="cardExp" inputmode="numeric" placeholder="ММ/ГГ" maxlength="5" autocomplete="off">
+            <input id="cardCvv" type="password" inputmode="numeric" placeholder="CVV" maxlength="3" autocomplete="off">
+          </div>
+          <input id="cardName" placeholder="Имя владельца карты" maxlength="40" autocomplete="off">
+        </div>
+
+        <div class="pay-alt" id="payAlt" style="display:none">
+          <div class="pay-alt-info" id="payAltInfo"></div>
+          <input id="payAltInput" placeholder="" autocomplete="off">
+        </div>
+
+        <div class="demo-note">Демо-оплата: данные не отправляются и не сохраняются. Средства зачисляются локально.</div>
+        <button class="btn btn-primary" id="depOk">ОПЛАТИТЬ 1 000 ₽</button>
+      </div>
+
+      <div class="dep-processing" id="depProcessing" style="display:none">
+        <div class="proc-spinner"></div>
+        <h4>Обрабатываем платёж</h4>
+        <p id="procStatus">Пожалуйста, не закрывайте окно...</p>
+        <div class="proc-bar"><div id="procBar"></div></div>
+        <p class="proc-hint">Осталось <b id="procLeft">15</b> сек.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= АДМИН-ПАНЕЛЬ ======================= -->
+  <div class="modal" id="adminModal">
+    <div class="modal-window" style="max-width:560px">
+      <div class="modal-head">
+        <h3>Админ-панель</h3>
+        <button class="modal-close" id="admClose" title="Закрыть">✕</button>
+      </div>
+
+      <div class="adm-body">
+        <div class="adm-lock" id="admLock">
+          <input type="password" id="admPassInput" placeholder="Пароль администратора">
+          <button class="btn btn-primary" id="admUnlock">ВОЙТИ</button>
+          <div class="adm-hint" id="admHint"></div>
+        </div>
+
+        <div id="admPanel" style="display:none">
+          <div class="adm-section">
+            <h4>Шансы дропа по кейсам</h4>
+            <select class="adm-select" id="admCaseSel"></select>
+            <div id="admPoolRows" style="margin-top:10px"></div>
+            <div class="adm-actions" style="margin-top:12px">
+              <button class="btn btn-primary" id="admSaveChances">Сохранить шансы</button>
+              <button class="btn-ghost btn" id="admResetChances">Сбросить к стандартным</button>
+            </div>
+          </div>
+
+          <div class="adm-section">
+            <h4>Баланс игрока</h4>
+            <div class="adm-add-row">
+              <input type="number" id="admAddAmount" placeholder="Сумма (можно с минусом)">
+              <button class="btn btn-primary" id="admAddBtn">Применить</button>
+            </div>
+          </div>
+
+          <div class="adm-section">
+            <h4>Опасная зона</h4>
+            <div class="adm-actions">
+              <button class="btn-danger" id="admResetInv">Очистить инвентарь</button>
+              <button class="btn-danger" id="admFullReset">Полный сброс данных</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== LEVEL UP ========================== -->
+  <div class="lvlup-overlay" id="lvlUp">
+    <div class="lvlup-box">
+      <div class="lvlup-caption">Новый уровень</div>
+      <div class="lvlup-num" id="lvlUpNum">2</div>
+    </div>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <!-- ============================ ФУТЕР ========================= -->
+  <footer class="site-footer">
+    <div>© 2026 223skins. Все данные хранятся локально в твоём браузере.</div>
+    <div style="margin-top:8px">
+      <a href="https://vk.com/mattzew" target="_blank" rel="noopener noreferrer">Мы в VK: vk.com/mattzew</a>
+      &nbsp;•&nbsp;
+      <a href="news.html">Страница новостей</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

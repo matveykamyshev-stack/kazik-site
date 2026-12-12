@@ -1,0 +1,1295 @@
+{
+  "_note": "Справочная копия конфигурации 223skins. Сайт читает конфиг из script.js, прогресс игрока хранится в localStorage (ключ 223skins_data).",
+  "version": "2.0",
+  "siteName": "223skins",
+  "vkLink": "https://vk.com/mattzew",
+  "startBalance": 1000,
+  "xp": {
+    "perLevel": 100,
+    "byRarity": {
+      "Обычный": 10,
+      "Редкий": 25,
+      "Эпический": 50,
+      "Легендарный": 100,
+      "Мифический": 250
+    }
+  },
+  "bonus": {
+    "shiftPercent": 4,
+    "surchargePercent": 25
+  },
+  "roulette": {
+    "red": 2,
+    "black": 2,
+    "green": 14
+  },
+  "skins": [
+    {
+      "id": "fivenine-coolant",
+      "name": "Five-SeveN | Coolant",
+      "rarity": "Обычный",
+      "price": 3,
+      "img": "img/fivenine-coolant.png"
+    },
+    {
+      "id": "ak-safarimesh",
+      "name": "AK-47 | Safari Mesh",
+      "rarity": "Обычный",
+      "price": 6,
+      "img": "img/ak-safarimesh.png"
+    },
+    {
+      "id": "m4a4-urbandppat",
+      "name": "M4A4 | Urban DDPAT",
+      "rarity": "Обычный",
+      "price": 11,
+      "img": "img/m4a4-urbandppat.png"
+    },
+    {
+      "id": "ump-arcticwolf",
+      "name": "UMP-45 | Arctic Wolf",
+      "rarity": "Обычный",
+      "price": 65,
+      "img": "img/ump-arcticwolf.png"
+    },
+    {
+      "id": "nova-sanddune",
+      "name": "Nova | Sand Dune",
+      "rarity": "Обычный",
+      "price": 68,
+      "img": "img/nova-sanddune.png"
+    },
+    {
+      "id": "p250-sanddune",
+      "name": "P250 | Sand Dune",
+      "rarity": "Обычный",
+      "price": 72,
+      "img": "img/p250-sanddune.png"
+    },
+    {
+      "id": "awp-wormgod",
+      "name": "AWP | Worm God",
+      "rarity": "Редкий",
+      "price": 190,
+      "img": "img/awp-wormgod.png"
+    },
+    {
+      "id": "p90-desertwarfare",
+      "name": "P90 | Desert Warfare",
+      "rarity": "Редкий",
+      "price": 215,
+      "img": "img/p90-desertwarfare.png"
+    },
+    {
+      "id": "mp7-groundwater",
+      "name": "MP7 | Groundwater",
+      "rarity": "Редкий",
+      "price": 231,
+      "img": "img/mp7-groundwater.png"
+    },
+    {
+      "id": "p250-seeya",
+      "name": "P250 | See Ya Later",
+      "rarity": "Редкий",
+      "price": 450,
+      "img": "img/p250-seeya.png"
+    },
+    {
+      "id": "deagle-mecha",
+      "name": "Desert Eagle | Mecha Industries",
+      "rarity": "Редкий",
+      "price": 633,
+      "img": "img/deagle-mecha.png"
+    },
+    {
+      "id": "awp-atheris",
+      "name": "AWP | Atheris",
+      "rarity": "Редкий",
+      "price": 638,
+      "img": "img/awp-atheris.png"
+    },
+    {
+      "id": "mp9-hotrod",
+      "name": "MP9 | Hot Rod",
+      "rarity": "Редкий",
+      "price": 650,
+      "img": "img/mp9-hotrod.png"
+    },
+    {
+      "id": "nova-antique",
+      "name": "Nova | Antique",
+      "rarity": "Редкий",
+      "price": 803,
+      "img": "img/nova-antique.png"
+    },
+    {
+      "id": "galil-sugar",
+      "name": "Galil AR | Sugar Rush",
+      "rarity": "Эпический",
+      "price": 1200,
+      "img": "img/galil-sugar.png"
+    },
+    {
+      "id": "glock-waterelemental",
+      "name": "Glock-18 | Water Elemental",
+      "rarity": "Эпический",
+      "price": 1583,
+      "img": "img/glock-waterelemental.png"
+    },
+    {
+      "id": "ak-redline",
+      "name": "AK-47 | Redline",
+      "rarity": "Эпический",
+      "price": 2227,
+      "img": "img/ak-redline.png"
+    },
+    {
+      "id": "usp-killconfirmed",
+      "name": "USP-S | Kill Confirmed",
+      "rarity": "Эпический",
+      "price": 2800,
+      "img": "img/usp-killconfirmed.png"
+    },
+    {
+      "id": "awp-neonoir",
+      "name": "AWP | Neo-Noir",
+      "rarity": "Эпический",
+      "price": 3400,
+      "img": "img/awp-neonoir.png"
+    },
+    {
+      "id": "m4a1-cyrex",
+      "name": "M4A1-S | Cyrex",
+      "rarity": "Эпический",
+      "price": 3500,
+      "img": "img/m4a1-cyrex.png"
+    },
+    {
+      "id": "ak-asiimov",
+      "name": "AK-47 | Asiimov",
+      "rarity": "Эпический",
+      "price": 3700,
+      "img": "img/ak-asiimov.png"
+    },
+    {
+      "id": "m4a4-emperor",
+      "name": "M4A4 | The Emperor",
+      "rarity": "Эпический",
+      "price": 5610,
+      "img": "img/m4a4-emperor.png"
+    },
+    {
+      "id": "awp-asiimov",
+      "name": "AWP | Asiimov",
+      "rarity": "Легендарный",
+      "price": 36000,
+      "img": "img/awp-asiimov.png"
+    },
+    {
+      "id": "glock-fade",
+      "name": "Glock-18 | Fade",
+      "rarity": "Легендарный",
+      "price": 40500,
+      "img": "img/glock-fade.png"
+    },
+    {
+      "id": "ak-fireserpent",
+      "name": "AK-47 | Fire Serpent",
+      "rarity": "Легендарный",
+      "price": 63000,
+      "img": "img/ak-fireserpent.png"
+    },
+    {
+      "id": "karambit-doppler",
+      "name": "Karambit | Doppler",
+      "rarity": "Мифический",
+      "price": 108000,
+      "img": "img/karambit-doppler.png"
+    },
+    {
+      "id": "awp-medusa",
+      "name": "AWP | Medusa",
+      "rarity": "Мифический",
+      "price": 180000,
+      "img": "img/awp-medusa.png"
+    },
+    {
+      "id": "awp-dragonlore",
+      "name": "AWP | Dragon Lore",
+      "rarity": "Мифический",
+      "price": 225000,
+      "img": "img/awp-dragonlore.png"
+    },
+    {
+      "id": "deagle-blaze",
+      "name": "Desert Eagle | Blaze",
+      "rarity": "Мифический",
+      "price": 270000,
+      "img": "img/deagle-blaze.png"
+    },
+    {
+      "id": "butterfly-fade",
+      "name": "Butterfly Knife | Fade",
+      "rarity": "Мифический",
+      "price": 270000,
+      "img": "img/butterfly-fade.png"
+    },
+    {
+      "id": "m4a4-howl",
+      "name": "M4A4 | Howl",
+      "rarity": "Мифический",
+      "price": 900000,
+      "img": "img/m4a4-howl.png"
+    }
+  ],
+  "cases": [
+    {
+      "id": "case-chroma",
+      "name": "Chroma Case",
+      "price": 100,
+      "img": "img/case-chroma.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 16
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 15
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 14
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 12
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 10
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 9
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 8
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 6
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 4
+        },
+        {
+          "skinId": "awp-atheris",
+          "chance": 3
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 2
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 0.9
+        },
+        {
+          "skinId": "awp-asiimov",
+          "chance": 0.1
+        }
+      ]
+    },
+    {
+      "id": "case-chroma3",
+      "name": "Chroma 3 Case",
+      "price": 150,
+      "img": "img/case-chroma3.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 12
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 10
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 9
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 9
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 8
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 8
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 7
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 7
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 6
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 5
+        },
+        {
+          "skinId": "mp9-hotrod",
+          "chance": 4
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 3
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 3
+        },
+        {
+          "skinId": "usp-killconfirmed",
+          "chance": 2
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 1.5
+        },
+        {
+          "skinId": "m4a1-cyrex",
+          "chance": 0.9
+        },
+        {
+          "skinId": "glock-fade",
+          "chance": 0.1
+        }
+      ]
+    },
+    {
+      "id": "case-clutch",
+      "name": "Clutch Case",
+      "price": 200,
+      "img": "img/case-clutch.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 10
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 9
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 8
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 8
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 7
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 7
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 7
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 6
+        },
+        {
+          "skinId": "awp-wormgod",
+          "chance": 6
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 5
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 4
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 4
+        },
+        {
+          "skinId": "awp-atheris",
+          "chance": 4
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 4
+        },
+        {
+          "skinId": "usp-killconfirmed",
+          "chance": 3
+        },
+        {
+          "skinId": "m4a1-cyrex",
+          "chance": 3
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 2
+        },
+        {
+          "skinId": "awp-neonoir",
+          "chance": 1.5
+        },
+        {
+          "skinId": "m4a4-emperor",
+          "chance": 1
+        },
+        {
+          "skinId": "glock-fade",
+          "chance": 0.5
+        },
+        {
+          "skinId": "karambit-doppler",
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "id": "case-prisma",
+      "name": "Prisma Case",
+      "price": 120,
+      "img": "img/case-prisma.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 14
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 13
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 12
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 10
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 9
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 9
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 7
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 7
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 6
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 4
+        },
+        {
+          "skinId": "mp9-hotrod",
+          "chance": 3
+        },
+        {
+          "skinId": "awp-wormgod",
+          "chance": 3
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 2
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 2
+        },
+        {
+          "skinId": "usp-killconfirmed",
+          "chance": 1.7
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 1.2
+        },
+        {
+          "skinId": "m4a4-emperor",
+          "chance": 0.6
+        },
+        {
+          "skinId": "glock-fade",
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "id": "case-prisma2",
+      "name": "Prisma 2 Case",
+      "price": 130,
+      "img": "img/case-prisma2.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 13
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 12
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 11
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 10
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 9
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 9
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 8
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 7
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 6
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 4
+        },
+        {
+          "skinId": "mp9-hotrod",
+          "chance": 3
+        },
+        {
+          "skinId": "awp-wormgod",
+          "chance": 3
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 2
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 2
+        },
+        {
+          "skinId": "usp-killconfirmed",
+          "chance": 1.5
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 1.2
+        },
+        {
+          "skinId": "m4a4-emperor",
+          "chance": 1
+        },
+        {
+          "skinId": "glock-fade",
+          "chance": 0.3
+        }
+      ]
+    },
+    {
+      "id": "case-dreams",
+      "name": "Dreams & Nightmares Case",
+      "price": 250,
+      "img": "img/case-dreams.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 10
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 9
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 8
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 8
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 7
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 7
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 6
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 6
+        },
+        {
+          "skinId": "awp-wormgod",
+          "chance": 5
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 5
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 5
+        },
+        {
+          "skinId": "mp9-hotrod",
+          "chance": 5
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 4
+        },
+        {
+          "skinId": "awp-atheris",
+          "chance": 4
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 4
+        },
+        {
+          "skinId": "usp-killconfirmed",
+          "chance": 3
+        },
+        {
+          "skinId": "m4a1-cyrex",
+          "chance": 3
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 2
+        },
+        {
+          "skinId": "awp-neonoir",
+          "chance": 2
+        },
+        {
+          "skinId": "m4a4-emperor",
+          "chance": 1.5
+        },
+        {
+          "skinId": "awp-asiimov",
+          "chance": 0.8
+        },
+        {
+          "skinId": "glock-fade",
+          "chance": 0.5
+        },
+        {
+          "skinId": "ak-fireserpent",
+          "chance": 0.2
+        }
+      ]
+    },
+    {
+      "id": "case-gamma2",
+      "name": "Gamma 2 Case",
+      "price": 300,
+      "img": "img/case-gamma2.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 9
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 8
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 8
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 8
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 7
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 7
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 6
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 6
+        },
+        {
+          "skinId": "awp-wormgod",
+          "chance": 6
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 5
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 5
+        },
+        {
+          "skinId": "mp9-hotrod",
+          "chance": 5
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 4
+        },
+        {
+          "skinId": "awp-atheris",
+          "chance": 4
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 4
+        },
+        {
+          "skinId": "usp-killconfirmed",
+          "chance": 4
+        },
+        {
+          "skinId": "m4a1-cyrex",
+          "chance": 3
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 3
+        },
+        {
+          "skinId": "awp-neonoir",
+          "chance": 2
+        },
+        {
+          "skinId": "m4a4-emperor",
+          "chance": 1.5
+        },
+        {
+          "skinId": "awp-asiimov",
+          "chance": 1
+        },
+        {
+          "skinId": "glock-fade",
+          "chance": 0.5
+        },
+        {
+          "skinId": "karambit-doppler",
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "id": "case-horizon",
+      "name": "Horizon Case",
+      "price": 100,
+      "img": "img/case-horizon.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 15
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 14
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 13
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 11
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 10
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 10
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 8
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 8
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 6
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 4
+        },
+        {
+          "skinId": "mp9-hotrod",
+          "chance": 3
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 2
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 1
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 0.7
+        },
+        {
+          "skinId": "m4a4-emperor",
+          "chance": 0.3
+        }
+      ]
+    },
+    {
+      "id": "case-fracture",
+      "name": "Fracture Case",
+      "price": 180,
+      "img": "img/case-fracture.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 11
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 10
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 10
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 9
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 9
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 8
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 8
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 7
+        },
+        {
+          "skinId": "awp-wormgod",
+          "chance": 7
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 6
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 5
+        },
+        {
+          "skinId": "mp9-hotrod",
+          "chance": 4
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 4
+        },
+        {
+          "skinId": "awp-atheris",
+          "chance": 3
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 3
+        },
+        {
+          "skinId": "usp-killconfirmed",
+          "chance": 2
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 2
+        },
+        {
+          "skinId": "m4a1-cyrex",
+          "chance": 1.5
+        },
+        {
+          "skinId": "awp-neonoir",
+          "chance": 1
+        },
+        {
+          "skinId": "m4a4-emperor",
+          "chance": 0.8
+        },
+        {
+          "skinId": "awp-asiimov",
+          "chance": 0.5
+        },
+        {
+          "skinId": "glock-fade",
+          "chance": 0.2
+        }
+      ]
+    },
+    {
+      "id": "case-recoil",
+      "name": "Recoil Case",
+      "price": 100,
+      "img": "img/case-recoil.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 15
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 14
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 13
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 11
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 10
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 10
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 8
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 8
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 6
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 4
+        },
+        {
+          "skinId": "mp9-hotrod",
+          "chance": 3
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 2
+        },
+        {
+          "skinId": "awp-atheris",
+          "chance": 1
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 0.8
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 0.2
+        }
+      ]
+    },
+    {
+      "id": "case-kilowatt",
+      "name": "Kilowatt Case",
+      "price": 100,
+      "img": "img/case-kilowatt.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 15
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 14
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 13
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 11
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 10
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 10
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 8
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 8
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 6
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 4
+        },
+        {
+          "skinId": "mp9-hotrod",
+          "chance": 3
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 2
+        },
+        {
+          "skinId": "awp-atheris",
+          "chance": 1
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 0.8
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 0.2
+        }
+      ]
+    },
+    {
+      "id": "case-glove",
+      "name": "Glove Case",
+      "price": 1500,
+      "img": "img/case-glove.png",
+      "pool": [
+        {
+          "skinId": "fivenine-coolant",
+          "chance": 7
+        },
+        {
+          "skinId": "ak-safarimesh",
+          "chance": 6
+        },
+        {
+          "skinId": "m4a4-urbandppat",
+          "chance": 6
+        },
+        {
+          "skinId": "nova-sanddune",
+          "chance": 6
+        },
+        {
+          "skinId": "p250-sanddune",
+          "chance": 6
+        },
+        {
+          "skinId": "ump-arcticwolf",
+          "chance": 5
+        },
+        {
+          "skinId": "mp7-groundwater",
+          "chance": 5
+        },
+        {
+          "skinId": "p90-desertwarfare",
+          "chance": 5
+        },
+        {
+          "skinId": "awp-wormgod",
+          "chance": 5
+        },
+        {
+          "skinId": "p250-seeya",
+          "chance": 5
+        },
+        {
+          "skinId": "nova-antique",
+          "chance": 5
+        },
+        {
+          "skinId": "galil-sugar",
+          "chance": 5
+        },
+        {
+          "skinId": "mp9-hotrod",
+          "chance": 5
+        },
+        {
+          "skinId": "glock-waterelemental",
+          "chance": 5
+        },
+        {
+          "skinId": "deagle-mecha",
+          "chance": 5
+        },
+        {
+          "skinId": "awp-atheris",
+          "chance": 5
+        },
+        {
+          "skinId": "ak-redline",
+          "chance": 5
+        },
+        {
+          "skinId": "usp-killconfirmed",
+          "chance": 5
+        },
+        {
+          "skinId": "m4a1-cyrex",
+          "chance": 4
+        },
+        {
+          "skinId": "ak-asiimov",
+          "chance": 4
+        },
+        {
+          "skinId": "awp-neonoir",
+          "chance": 3
+        },
+        {
+          "skinId": "m4a4-emperor",
+          "chance": 3
+        },
+        {
+          "skinId": "awp-asiimov",
+          "chance": 2
+        },
+        {
+          "skinId": "glock-fade",
+          "chance": 2
+        },
+        {
+          "skinId": "ak-fireserpent",
+          "chance": 1
+        },
+        {
+          "skinId": "karambit-doppler",
+          "chance": 1
+        },
+        {
+          "skinId": "m4a4-howl",
+          "chance": 0.3
+        },
+        {
+          "skinId": "butterfly-fade",
+          "chance": 0.2
+        }
+      ]
+    }
+  ]
+}
