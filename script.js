@@ -2589,16 +2589,12 @@ function initOlympus() {
   const mainBtn = $('olMainBtn');
   if (mainBtn) mainBtn.addEventListener('click', () => {
     if (ol.spinning) return;
-    const betBar = $('olBetBar');
-    const bet = parseInt(betBar ? betBar.value : 100, 10);
-    olSpin(false, bet);
+    olSpin(false);
   });
   if (mainBtn) mainBtn.addEventListener('touchstart', (e) => {
     e.preventDefault();
     if (ol.spinning) return;
-    const betBar = $('olBetBar');
-    const bet = parseInt(betBar ? betBar.value : 100, 10);
-    olSpin(false, bet);
+    olSpin(false);
   }, { passive: false });
   const buy = $('olBuyBtn');
   if (buy) buy.addEventListener('click', buyOlBonus);
