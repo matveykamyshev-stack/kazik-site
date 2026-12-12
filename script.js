@@ -2181,7 +2181,7 @@ const OL_ORB_IMGS = [
   'img/olymp/orb-purple.png', 'img/olymp/orb-red.png'
 ];
 
-let ol = { inited: false, spinning: false, freeLeft: 0, freeBet: 0, totalMult: 0, bonusWinTotal: 0 };
+let ol = { inited: false, spinning: false, freeLeft: 0, freeBet: 0, totalMult: 0, bonusWinTotal: 0, auto: false };
 const MAX_FREE_SPINS = 30; /* Р·Р°С‰РёС‚Р° РѕС‚ Р±РµСЃРєРѕРЅРµС‡РЅС‹С… С„СЂРёСЃРїРёРЅРѕРІ */
 
 function olGlyph(id) {
@@ -2530,6 +2530,9 @@ async function olSpin(isFree) {
       olSpinBtnEnd.classList.remove('stop');
       olSpinBtnEnd.classList.add('spin-btn');
     }
+    if (ol.auto) {
+      setTimeout(() => olSpin(false), 800);
+    }
   }
 }
 
@@ -2597,6 +2600,12 @@ function initOlympus() {
   }, { passive: false });
   const buy = $('olBuyBtn');
   if (buy) buy.addEventListener('click', buyOlBonus);
+  const auto = $('olAutoBtn');
+  if (auto) auto.addEventListener('click', () => {
+    ol.auto = !ol.auto;
+    auto.classList.toggle('active');
+    auto.textContent = ol.auto ? 'СТОП AUTO' : 'AUTO';
+  });
   const betBar = $('olBetBar');
   if (betBar) betBar.addEventListener('input', () => {
     const v = betBar.value.replace(/\D/g, '').slice(0, 7);

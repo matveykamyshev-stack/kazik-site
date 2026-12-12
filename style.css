@@ -1317,9 +1317,9 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 .ol-bonus-row input[type="checkbox"] { margin: 0; accent-color: var(--gold); }
 .ol-bonus-row span { white-space: nowrap; }
 .ol-btn-main {
-  flex: 0 0 130px;
-  padding: 4px 0;
-  font-size: 11px;
+  flex: 0 0 140px;
+  padding: 10px 0;
+  font-size: 14px;
   font-weight: 900;
   z-index: 10;
   position: relative;
@@ -1331,6 +1331,33 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
   box-shadow: 0 8px 24px rgba(255, 77, 77, 0.35);
 }
 .ol-btn-main.stop:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255, 77, 77, 0.5); }
+.ol-btn-auto {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 900;
+  border-radius: 10px;
+  touch-action: manipulation;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ol-btn-auto.active {
+  background: linear-gradient(135deg, var(--green), #009624);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 255, 157, 0.35);
+}
+.ol-btn-buy {
+  flex: 0 0 110px;
+  padding: 10px 0;
+  font-size: 13px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #04121a;
+  box-shadow: 0 8px 24px rgba(0, 210, 255, 0.35);
+}
+.ol-btn-buy:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0, 210, 255, 0.5); }
 .ol-mult-display {
   text-align: center;
   font-size: 34px;
