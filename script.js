@@ -2684,7 +2684,7 @@ function startCrash() {
   crashFrame();
 }
 
-function cashOutCrash() {
+function cashOutCrash(autoCashed) {
   if (!crash.crashing) return;
   const win = Math.round(crash.bet * crash.multiplier);
   state.balance += win;
@@ -2694,7 +2694,7 @@ function cashOutCrash() {
   if (crash.history.length > 20) crash.history.shift();
   renderCrashHistory();
   save();
-  endCrash(win, true, crash.autoCash);
+  endCrash(win, true, autoCashed === true);
   crash.autoCash = false;
 }
 
@@ -2740,8 +2740,9 @@ function crashFrame() {
 
   /* авто-забор при достижении целевого коэффициента */
   if (crash.autoCash && crash.multiplier >= crash.autoMult) {
+    const wasAuto = crash.autoCash;
     crash.autoCash = false;
-    cashOutCrash();
+    cashOutCrash(wasAuto);
     return;
   }
 
