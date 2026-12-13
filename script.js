@@ -1839,40 +1839,44 @@ function upStake() {
   return s + Math.max(0, money || 0);
 }
 
+/* современное кольцо апгрейда: SVG-дуги шанса, тики и светящийся маркер */
+const UP_RING_C = 2 * Math.PI * 100; /* circumference при r = 100 в viewBox 240 */
+
+function upBuildTicks() {
+  const g = $('upTicks');
+  if (!g || g.childNodes.length) return;
+  let s = '';
+  const N = 60;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * 360;
+    const major = i % 5 === 0;
+    const r1 = major ? 76 : 84;
+    s += '<line x1="120" y1="' + (120 - r1) + '" x2="120" y2="' + (120 - 92) +
+         '" transform="rotate(' + a + ' 120 120)" stroke="' + (major ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.09)') +
+         '" stroke-width="' + (major ? 2 : 1.2) + '" stroke-linecap="round"/>';
+  }
+  g.innerHTML = s;
+}
+
 function drawUpWheel(angle, chance) {
-  const canvas = $('upWheel');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const cx = canvas.width / 2, cy = canvas.height / 2, R = canvas.width / 2 - 12;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const ch = Math.max(0, Math.min(1, chance || 0));
+  const rotor = $('upRotor');
+  const win = $('upRingWin');
+  const lose = $('upRingLose');
 
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI);
-  ctx.fillStyle = '#0b0e15'; ctx.fill();
-  ctx.strokeStyle = 'rgba(0,210,255,0.2)'; ctx.lineWidth = 2; ctx.stroke();
-
-  const start = -Math.PI / 2;
-  if (chance > 0.0001) {
-    ctx.beginPath(); ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, R, start, start + chance * 2 * Math.PI);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(0,255,157,0.7)'; ctx.fill();
+  if (win) {
+    win.style.strokeDashoffset = String(UP_RING_C * (1 - ch));
+    win.style.opacity = ch > 0.002 ? '1' : '0';
   }
-  if (chance < 0.9999) {
-    ctx.beginPath(); ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, R, start + chance * 2 * Math.PI, start + 2 * Math.PI);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(255,77,77,0.45)'; ctx.fill();
+  if (lose) {
+    lose.style.strokeDashoffset = String(UP_RING_C * ch);
+    lose.style.opacity = ch < 0.998 ? '1' : '0';
+    lose.style.transform = 'rotate(' + (ch * 360) + 'deg)';
   }
-
-  ctx.beginPath(); ctx.arc(cx, cy, R * 0.55, 0, 2 * Math.PI);
-  ctx.fillStyle = '#0b0e15'; ctx.fill();
-  ctx.strokeStyle = 'rgba(0,210,255,0.3)'; ctx.stroke();
-
-  const nx = cx + Math.cos(angle) * R * 0.82, ny = cy + Math.sin(angle) * R * 0.82;
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(nx, ny);
-  ctx.strokeStyle = '#ffcc00'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 2 * Math.PI);
-  ctx.fillStyle = '#ffcc00'; ctx.fill();
+  /* угол из логики игры (0 — вправо) → поворот маркёра (0 — вверх) */
+  if (rotor && angle != null) {
+    rotor.style.transform = 'rotate(' + (angle * 180 / Math.PI + 90) + 'deg)';
+  }
 }
 
 function renderUpgrade() {
@@ -1933,6 +1937,8 @@ function updateUpgradeUI() {
   const t = up.target ? getSkin(up.target) : null;
   const chanceEl = $('upChance');
   const multEl = $('upMult');
+  const noteEl = $('upNote');
+  const thumbEl = $('upThumb');
   const btn = $('upBtn');
   const stakeInfo = $('upStakeInfo');
   if (!chanceEl) return;
@@ -1940,22 +1946,31 @@ function updateUpgradeUI() {
   stakeInfo.innerHTML = 'Ставка: <b>' + fmt(stake) + ' ₽</b>' +
     (up.sel.size ? ' • предметов: ' + up.sel.size : '');
 
-  drawUpWheel(-Math.PI / 2, t && stake > 0 && stake < t.price ? upChance(stake, t) : 0);
-
   if (!t || stake <= 0 || stake >= t.price) {
+    drawUpWheel(-Math.PI / 2, 0);
     chanceEl.textContent = '—';
     chanceEl.style.color = 'var(--muted)';
-    multEl.innerHTML = !t
+    if (multEl) multEl.innerHTML = '';
+    if (thumbEl) thumbEl.classList.remove('has');
+    if (noteEl) noteEl.textContent = !t
       ? 'Выбери цель справа'
-      : (stake >= t.price ? 'Цель должна быть дороже ставки' : 'Ставка: 0 ₽ — выбери предметы или добавь ₽');
+      : (stake >= t.price ? 'Цель должна быть дороже ставки' : 'Ставка 0 ₽ — выбери предметы слева или добавь ₽');
     if (btn) btn.disabled = true;
     return;
   }
 
   const ch = upChance(stake, t);
+  drawUpWheel(-Math.PI / 2, ch);
   chanceEl.textContent = (Math.round(ch * 1000) / 10).toFixed(1) + '%';
   chanceEl.style.color = ch >= 0.5 ? 'var(--green)' : (ch >= 0.25 ? 'var(--gold)' : 'var(--red)');
-  multEl.innerHTML = 'Множитель <b>x' + (t.price / stake).toFixed(2) + '</b> → ' + escapeHtml(t.name);
+  if (multEl) multEl.innerHTML = '<b>×' + (t.price / stake).toFixed(2) + '</b> ' + escapeHtml(t.name);
+  if (noteEl) noteEl.textContent = 'Ставка ' + fmt(stake) + ' ₽ → цель ' + fmt(t.price) + ' ₽';
+  if (thumbEl) {
+    if (thumbEl.querySelector('img').getAttribute('src') !== t.img) {
+      thumbEl.querySelector('img').setAttribute('src', t.img);
+    }
+    thumbEl.classList.add('has');
+  }
   if (btn) btn.disabled = false;
 }
 
@@ -1991,6 +2006,11 @@ async function spinUpgrade() {
   final += Math.PI * 8;
 
   const dur = 3800, t0 = performance.now();
+  const wheel = $('upWheel');
+  const rotor = $('upRotor');
+  if (wheel) wheel.classList.remove('win', 'lose');
+  if (wheel) wheel.classList.add('spinning');
+  if (rotor) rotor.classList.add('spinning');
   await new Promise(resolve => {
     function fr(now) {
       const k = Math.min((now - t0) / dur, 1);
@@ -2001,6 +2021,12 @@ async function spinUpgrade() {
     requestAnimationFrame(fr);
   });
   await new Promise(r => setTimeout(r, 400));
+  if (wheel) wheel.classList.remove('spinning');
+  if (rotor) rotor.classList.remove('spinning');
+  if (wheel) wheel.classList.add(win ? 'win' : 'lose');
+  setTimeout(() => { if (wheel) wheel.classList.remove('win', 'lose'); }, 2200);
+  /* запоминаем, где остановился маркер — renderUpgrade() сбросил бы его наверх */
+  const finalPointer = rotor ? rotor.style.transform : '';
 
   if (win) {
     state.inventory.push({ uid: Date.now() + '_' + Math.floor(Math.random() * 1e6), skinId: t.id, at: Date.now() });
@@ -2020,12 +2046,19 @@ async function spinUpgrade() {
   up.spinning = false;
   save();
   renderUpgrade();
+  /* возвращаем маркер на финальную позицию (без анимации перехода) */
+  if (rotor && finalPointer) {
+    rotor.style.transition = 'none';
+    rotor.style.transform = finalPointer;
+    requestAnimationFrame(() => { rotor.style.transition = ''; });
+  }
 }
 
 function initUpgrade() {
   if (!$('upWheel')) return;
   $('upBtn').addEventListener('click', spinUpgrade);
   $('upMoney').addEventListener('input', updateUpgradeUI);
+  upBuildTicks();
   drawUpWheel(-Math.PI / 2, 0);
 }
 
@@ -2183,6 +2216,10 @@ const OL_ORB_IMGS = [
 
 let ol = { inited: false, spinning: false, freeLeft: 0, freeBet: 0, totalMult: 0, bonusWinTotal: 0, auto: false };
 const MAX_FREE_SPINS = 30; /* защита от бесконечных фриспинов */
+/* скорость анимаций Олимпа: 1 — как было, 2 — вдвое медленнее
+   (значение совпадает с --ol-speed в style.css) */
+const OL_SPEED = 2;
+const olDelay = ms => Math.round(ms * OL_SPEED);
 
 function olGlyph(id) {
   const g = {
@@ -2275,10 +2312,10 @@ function olRender(grid, winIds, orbs) {
       sym.style.setProperty('--olc', s ? s.color : '#38bdf8');
       /* мягкое падение нового символа с лёгкой задержкой по столбцам */
       sym.classList.add('dropping');
-      sym.style.transitionDelay = ((i % 6) * 16) + 'ms';
+      sym.style.transitionDelay = olDelay((i % 6) * 16) + 'ms';
       requestAnimationFrame(() => requestAnimationFrame(() => {
         sym.classList.remove('dropping');
-        setTimeout(() => { sym.style.transitionDelay = ''; }, 420);
+        setTimeout(() => { sym.style.transitionDelay = ''; }, olDelay(420));
       }));
     }
 
@@ -2375,6 +2412,37 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 /* Множители орбов Зевса как в оригинале: x2, x3, x4, x5, x6, x8, x10, x12, x15, x25, x50, x100, x500 */
 
+/* Защита от «прыжка» страницы во время спина:
+   если браузер сам сдвинет scroll (из-за изменения высоты блоков),
+   возвращаем пользователя на ту же позицию. Ручной скролл не трогаем. */
+function olScrollGuard() {
+  const startY = window.scrollY;
+  let userMoved = false;
+  let restoring = false;
+
+  const onUser = () => { userMoved = true; };
+  const onScroll = () => {
+    if (userMoved || restoring) return;
+    if (Math.abs(window.scrollY - startY) > 1) {
+      restoring = true;
+      window.scrollTo(0, startY);
+      requestAnimationFrame(() => { restoring = false; });
+    }
+  };
+
+  window.addEventListener('wheel', onUser, { passive: true });
+  window.addEventListener('touchmove', onUser, { passive: true });
+  window.addEventListener('keydown', onUser);
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  return function release() {
+    window.removeEventListener('wheel', onUser);
+    window.removeEventListener('touchmove', onUser);
+    window.removeEventListener('keydown', onUser);
+    window.removeEventListener('scroll', onScroll);
+  };
+}
+
 async function olSpin(isFree) {
   if (ol.spinning) return;
   if (isFree && ol.freeLeft <= 0) return;
@@ -2389,6 +2457,7 @@ async function olSpin(isFree) {
                      : (ante ? Math.round(inputBet * 1.25) : inputBet);
 
   ol.spinning = true;
+  const releaseScrollGuard = olScrollGuard();
   const mainBtn = $('olMainBtn');
   if (mainBtn) {
     mainBtn.textContent = 'СПИН';
@@ -2432,7 +2501,7 @@ async function olSpin(isFree) {
   let tumbleCount = 0;
 
   await olRender(grid);
-  await sleep(400);
+  await sleep(olDelay(400));
 
   for (let step = 0; step < 10; step++) {
     const counts = {};
@@ -2443,7 +2512,7 @@ async function olSpin(isFree) {
 
     await olRender(grid, winSyms.map(s => s.id));
     olBottom(bet * payoutX, bet, isFree ? Math.max(1, ol.totalMult) : Math.max(1, spinMult), tumbleCount);
-    await sleep(400);
+    await sleep(olDelay(400));
 
     let orbCells = null;
     if (Math.random() < 0.5) {
@@ -2459,7 +2528,7 @@ async function olSpin(isFree) {
         olBonusUI();
       });
       await olRender(grid, winSyms.map(s => s.id), orbCells);
-      await sleep(500);
+      await sleep(olDelay(500));
     }
 
     winSyms.forEach(s => {
@@ -2476,11 +2545,11 @@ async function olSpin(isFree) {
     ol.cells.forEach((cell, i) => {
       if (winSyms.some(s => s.id === grid[i])) cell.firstElementChild.classList.add('clearing');
     });
-    await sleep(250);
+    await sleep(olDelay(250));
 
     grid = grid.map(id => winSyms.some(s => s.id === id) ? randomOlSym(isFree, ante) : id);
     await olRender(grid);
-    await sleep(400);
+    await sleep(olDelay(400));
   }
 
   const usedMult = isFree ? Math.max(1, ol.totalMult) : Math.max(1, spinMult);
@@ -2507,12 +2576,13 @@ async function olSpin(isFree) {
 
   save();
   ol.spinning = false;
+  releaseScrollGuard();
 
   if (ol.freeLeft > 0) {
     ol.freeLeft--;
     olBottom(finalWin > 0 ? finalWin : 0, bet, Math.max(1, ol.totalMult), tumbleCount);
     olBonusUI();
-    setTimeout(() => olSpin(true), 1000);
+    setTimeout(() => olSpin(true), olDelay(1000));
   } else {
     if (ol.bonusWinTotal > 0) {
       state.balance += ol.bonusWinTotal;
@@ -2531,7 +2601,7 @@ async function olSpin(isFree) {
       olSpinBtnEnd.classList.add('spin-btn');
     }
     if (ol.auto) {
-      setTimeout(() => olSpin(false), 800);
+      setTimeout(() => olSpin(false), olDelay(800));
     }
   }
 }
@@ -2579,7 +2649,7 @@ function buyOlBonus() {
   save();
   showToast('Бонус куплен за ' + fmt(price) + ' ₽: 8 FREE SPINS!', 'success');
   olBonusUI();
-  setTimeout(() => olSpin(true), 700);
+  setTimeout(() => olSpin(true), olDelay(700));
 }
 
 function initOlympus() {
@@ -2840,6 +2910,28 @@ function initCrash() {
   });
 }
 
+/* ------------------ запрет масштабирования сайта ------------------ */
+function blockZoom() {
+  /* жест масштаба на мобильных (Safari) */
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  /* Ctrl + колесо мыши */
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) e.preventDefault();
+  }, { passive: false });
+  /* щипок двумя пальцами */
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  /* Ctrl/Cmd + '+' / '-' / '0' — горячие клавиши зума браузера */
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    const k = e.key;
+    if (k === '+' || k === '=' || k === '-' || k === '_' || k === '0') {
+      e.preventDefault();
+    }
+  });
+}
+
 /* ------------------------------- СТАРТ ------------------------------- */
 window.addEventListener('DOMContentLoaded', () => {
   load();
@@ -2859,6 +2951,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initOlympus();
   initCrash();
   initAuth();
+  blockZoom();
 
   if (currentUser) {
     $('authOverlay').classList.remove('open');

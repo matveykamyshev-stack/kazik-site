@@ -55,15 +55,13 @@
 
     <!-- ========================= РУЛЕТКА ========================= -->
     <section class="page" id="page-roulette">
-      <div class="roulette-layout">
+      <div class="panel game-box roulette-box">
         <div class="wheel-wrap" id="wheelWrap">
           <canvas id="wheelCanvas" width="460" height="460"></canvas>
           <div class="wheel-result" id="wheelResult"></div>
         </div>
 
-        <div class="bet-side panel">
-          <h3>Ставка</h3>
-
+        <div class="game-controls">
           <div class="bet-chips">
             <button class="bet-chip red active" data-color="red">КРАСНОЕ <span>x2</span></button>
             <button class="bet-chip black" data-color="black">ЧЁРНОЕ <span>x2</span></button>
@@ -105,17 +103,41 @@
           <h4>Ставка — предметы из инвентаря</h4>
           <div class="up-items" id="upInv"></div>
           <div class="up-stake-info" id="upStakeInfo">Ставка: <b>0 ₽</b></div>
+        </div>
+
+        <div class="panel up-center">
+          <div class="up-wheel" id="upWheel">
+            <div class="up-wheel-aura"></div>
+            <svg class="up-ring" viewBox="0 0 240 240" aria-hidden="true">
+              <defs>
+                <linearGradient id="upWinGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#00ff9d"/>
+                  <stop offset="100%" stop-color="#00d2ff"/>
+                </linearGradient>
+                <linearGradient id="upLoseGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ff4d4d" stop-opacity="0.5"/>
+                  <stop offset="100%" stop-color="#8e1757" stop-opacity="0.32"/>
+                </linearGradient>
+              </defs>
+              <circle class="up-ring-track" cx="120" cy="120" r="100"/>
+              <g class="up-ticks" id="upTicks"></g>
+              <circle class="up-ring-lose" id="upRingLose" cx="120" cy="120" r="100"/>
+              <circle class="up-ring-win" id="upRingWin" cx="120" cy="120" r="100"/>
+            </svg>
+            <div class="up-rotor" id="upRotor"><span class="up-needle"></span></div>
+            <div class="up-wheel-core">
+              <div class="up-thumb" id="upThumb"><img src="" alt="" onerror="this.parentElement.classList.remove('has')"></div>
+              <div class="up-chance" id="upChance">—</div>
+              <div class="up-wheel-label">шанс успеха</div>
+              <div class="up-mult" id="upMult"></div>
+            </div>
+          </div>
+          <div class="up-note" id="upNote">Выбери цель справа</div>
           <div class="bet-row">
             <label for="upMoney">Добавить ₽</label>
             <input type="number" id="upMoney" value="0" min="0">
           </div>
-        </div>
-
-        <div class="panel up-center">
-          <canvas id="upWheel" width="300" height="300"></canvas>
-          <div class="up-chance" id="upChance">—</div>
-          <div class="up-mult" id="upMult"></div>
-          <button class="btn btn-primary" id="upBtn" disabled>АПГРЕЙД</button>
+          <button class="btn btn-primary btn-spin" id="upBtn" disabled>АПГРЕЙД</button>
           <div class="spin-result" id="upResult"></div>
         </div>
 
@@ -129,9 +151,12 @@
     <!-- =========================== САПЁР ========================= -->
     <section class="page" id="page-mines">
       <h2 class="page-title">Сапёр</h2>
-      <div class="mines-layout">
-        <div class="panel bet-side">
-          <h3>Ставка</h3>
+      <div class="panel game-box mines-box">
+        <div class="mines-stage">
+          <div class="mines-grid" id="minesGrid"></div>
+        </div>
+
+        <div class="game-controls">
           <div class="bet-row">
             <label for="minesBet">Сумма</label>
             <input type="number" id="minesBet" value="100" min="10" step="10">
@@ -144,13 +169,12 @@
               <option value="10">10 мин — хардкор</option>
             </select>
           </div>
-          <button class="btn btn-primary btn-spin" id="minesStart">ИГРАТЬ</button>
-          <button class="btn btn-ghost" id="minesCash" style="display:none">ЗАБРАТЬ</button>
+          <div class="game-btns">
+            <button class="btn btn-primary btn-spin" id="minesStart">ИГРАТЬ</button>
+            <button class="btn btn-ghost" id="minesCash" style="display:none">ЗАБРАТЬ</button>
+          </div>
           <div class="spin-result" id="minesStatus">Открывай плитки: каждая безопасная повышает множитель. Мина — конец раунда.</div>
           <div id="minesNext"></div>
-        </div>
-        <div class="panel" style="padding:18px">
-          <div class="mines-grid" id="minesGrid"></div>
         </div>
       </div>
     </section>
@@ -158,34 +182,35 @@
     <!-- ======================= ВОРАТА ОЛИМПА ===================== -->
     <section class="page" id="page-olympus">
       <h2 class="page-title">Врата <span>Олимпа</span></h2>
-      <div class="olympus-layout">
-        <div class="panel bet-side">
-          <div id="olCostHint" style="font-size:11.5px; color:var(--gold); min-height:14px"></div>
+      <div class="ol-stage">
+        <div class="ol-bonus-banner" id="olBonusBanner">
+          <span>БОНУСНАЯ ИГРА</span>
+          <b><span id="olBonusCount">15</span> FREE SPINS</b>
+          <span>ОБЩИЙ МНОЖИТЕЛЬ <b id="olBonusMult">x1</b></span>
+        </div>
+
+        <div class="ol-head">
+          <div class="ol-hint" id="olCostHint"></div>
           <div class="spin-result" id="olStatus">Собери 8+ одинаковых символов в любом месте. Символы падают вниз, множители Зевса умножают весь выигрыш.</div>
-          <div class="up-mult" id="olWin"></div>
-          <div class="ol-paytable" id="olPaytable"></div>
+          <div class="ol-win" id="olWin"></div>
         </div>
-        <div class="ol-stage">
-          <div class="ol-bonus-banner" id="olBonusBanner">
-            <span>БОНУСНАЯ ИГРА</span>
-            <b><span id="olBonusCount">15</span> FREE SPINS</b>
-            <span>ОБЩИЙ МНОЖИТЕЛЬ <b id="olBonusMult">x1</b></span>
-          </div>
 
-          <div class="ol-grid-wrap">
-            <div class="ol-grid" id="olGrid"></div>
-            <div class="ol-lines" id="olLines"></div>
-          </div>
-
-          <div class="ol-bottom-bar">
-            <div class="ol-bottom-cell"><span>ВЫИГРЫШ</span><b id="olBottomWin">0 ₽</b></div>
-            <div class="ol-bottom-cell"><span>СТАВКА</span><b id="olBottomBet">100 ₽</b></div>
-            <div class="ol-bottom-cell"><span>ВЫИГРЫШ ЗА ФРИСПИНЫ</span><b id="olBonusWinTotal">0 ₽</b></div>
-            <div class="ol-bottom-cell"><span>ПАДЕНИЯ</span><b id="olBottomTumble">0</b></div>
-            <div class="ol-bottom-cell"><span>FREE SPINS</span><b id="olBottomFs">—</b></div>
-          </div>
+        <div class="ol-grid-wrap">
+          <div class="ol-grid" id="olGrid"></div>
+          <div class="ol-lines" id="olLines"></div>
         </div>
-        <!-- Unified Olympus controls bar — ставка, автоспин, бонус, старт/стоп снизу слота -->
+
+        <div class="ol-bottom-bar">
+          <div class="ol-bottom-cell"><span>ВЫИГРЫШ</span><b id="olBottomWin">0 ₽</b></div>
+          <div class="ol-bottom-cell"><span>СТАВКА</span><b id="olBottomBet">100 ₽</b></div>
+          <div class="ol-bottom-cell"><span>ВЫИГРЫШ ЗА ФРИСПИНЫ</span><b id="olBonusWinTotal">0 ₽</b></div>
+          <div class="ol-bottom-cell"><span>ПАДЕНИЯ</span><b id="olBottomTumble">0</b></div>
+          <div class="ol-bottom-cell"><span>FREE SPINS</span><b id="olBottomFs">—</b></div>
+        </div>
+
+        <div class="ol-paytable" id="olPaytable"></div>
+
+        <!-- Управление игрой — внутри слота, внизу -->
         <div class="ol-controls-bar">
           <div class="ol-control-row">
             <div class="ol-bet-wrap">
@@ -198,6 +223,52 @@
             <button class="btn btn-primary ol-btn-main" id="olMainBtn">СТАРТ</button>
           </div>
           <div class="ol-mult-display" id="olMultBar">×1.00</div>
+        </div>
+      </div>
+
+      <!-- ===== ИНФОРМАЦИОННЫЙ БЛОК — В САМЫЙ НИЗ ВКЛАДКИ ===== -->
+      <div class="ol-info">
+        <div class="ol-info-head">
+          <span class="ol-info-kicker">Врата Олимпа · Gates of Olympus</span>
+          <h3>Как играть: правила, выплаты и бонусы</h3>
+          <p>Слот в формате 6×5 без линий — выигрыши считаются по всему полю, а символы падают каскадом. Ниже коротко обо всём, что происходит на экране: от ставки до бесплатных спинов.</p>
+        </div>
+
+        <div class="ol-info-grid">
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">1</span> Ставка и спин</b>
+            <p>Задай ставку в нижней панели и нажми «СТАРТ» — на поле 6×5 падают 30 символов. «AUTO» крутит спины автоматически, а «Купить бонус» сразу запускает бонусную игру за ×100 от ставки. За обычный спин +5 XP, за фриспин +2 XP.</p>
+          </div>
+
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">2</span> Выигрышные комбинации</b>
+            <p>Линий нет: выигрыш — это 8+ одинаковых символов в любом месте поля. 8–9 шт. дают базовую выплату, 10–11 — среднюю, 12+ — максимальную. Все значения умножаются на ставку и собраны в таблице выплат выше.</p>
+          </div>
+
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">3</span> Каскады (tumble)</b>
+            <p>Выигравшие символы исчезают, сверху падают новые, и выплаты за один спин складываются. «ПАДЕНИЯ» в нижней панели показывают число каскадов, каждый даёт +10 XP.</p>
+          </div>
+
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">4</span> Крылатые орбы Зевса</b>
+            <p>Множители ×2…×500. Каждый выпавший орб добавляет свой множитель к выигрышу спина (+5 XP за орб). В бонусной игре значения не сбрасываются, а копятся в общий множитель.</p>
+          </div>
+
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">5</span> FREE SPINS</b>
+            <p>4+ Зевса (SCATTER) в обычном спине — 15 фриспинов с накопительным общим множителем и выплатой 3x/5x/100x за 4/5/6+ скаттеров. В бонусе 3+ Зевса — ретриггер с дополнительными фриспинами. Итоговый выигрыш бонуса зачисляется на баланс.</p>
+          </div>
+
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">6</span> Прогресс и хранение</b>
+            <p>Опыт растёт за спины, каскады, орбы и бонусы — уровень виден в шапке сайта. Все данные (баланс, инвентарь, выигрыши) хранятся только в твоём браузере и никуда не отправляются.</p>
+          </div>
+        </div>
+
+        <div class="ol-info-foot">
+          <span>Игра демонстрационная: баланс и предметы виртуальные, реальных выплат нет.</span>
+          <span>XP: спин +5 · фриспин +2 · каскад +10 · орб +5 · скаттер Зевса +25</span>
         </div>
       </div>
     </section>

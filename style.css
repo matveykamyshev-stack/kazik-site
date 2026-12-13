@@ -18,6 +18,7 @@
   --green: #00ff9d;
   --radius: 14px;
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --ol-speed: 2; /* замедление анимаций Олимпа (1 = как было, 2 = вдвое медленнее) */
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -1008,10 +1009,100 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 .ui-name { font-size: 10.5px; font-weight: 700; line-height: 1.2; }
 .ui-price { font-size: 11px; color: var(--gold); font-weight: 800; margin-top: 2px; }
 .up-center { padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-#upWheel { width: 270px; height: 270px; max-width: 100%; }
-.up-chance { font-size: 36px; font-weight: 900; line-height: 1; }
-.up-mult { font-size: 14px; color: var(--muted); min-height: 20px; }
-.up-mult b { color: var(--text); }
+/* --- современное кольцо апгрейда (SVG-дуги + светящийся маркер) --- */
+#upWheel {
+  position: relative;
+  width: 270px; height: 270px;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+}
+.up-wheel-aura {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 210, 255, 0.10), rgba(7, 9, 13, 0.9) 62%, transparent 72%);
+  transition: background 0.4s ease;
+}
+#upWheel.win .up-wheel-aura { background: radial-gradient(circle at 50% 50%, rgba(0, 255, 157, 0.22), rgba(7, 9, 13, 0.9) 62%, transparent 72%); }
+#upWheel.lose .up-wheel-aura { background: radial-gradient(circle at 50% 50%, rgba(255, 77, 77, 0.16), rgba(7, 9, 13, 0.9) 62%, transparent 72%); }
+
+.up-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.up-ring-track { fill: rgba(7, 9, 13, 0.72); stroke: rgba(255, 255, 255, 0.07); stroke-width: 16; }
+.up-ring-win,
+.up-ring-lose {
+  fill: none;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 628.3 628.3;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+.up-ring-win { stroke: url(#upWinGrad); filter: drop-shadow(0 0 9px rgba(0, 255, 157, 0.45)); }
+.up-ring-lose { stroke: url(#upLoseGrad); transform-box: fill-box; transform-origin: 50% 50%; }
+#upWheel.win .up-ring-win { filter: drop-shadow(0 0 20px rgba(0, 255, 157, 0.85)); }
+#upWheel.lose .up-ring-win { filter: drop-shadow(0 0 6px rgba(255, 77, 77, 0.35)); }
+.up-ticks line { vector-effect: non-scaling-stroke; }
+
+.up-rotor {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.up-rotor.spinning { transition: none; }
+.up-needle {
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 20px; height: 20px;
+  margin-left: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #ffffff, #ffcc00 45%, #b8860b 100%);
+  box-shadow: 0 0 12px rgba(255, 204, 0, 0.85), 0 0 28px rgba(255, 204, 0, 0.4);
+}
+#upWheel.spinning .up-needle { box-shadow: 0 0 22px rgba(255, 204, 0, 1), 0 0 48px rgba(255, 204, 0, 0.55); }
+
+.up-wheel-core {
+  position: relative;
+  z-index: 2;
+  width: 62%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.up-thumb {
+  width: 46px; height: 38px;
+  display: none;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.up-thumb.has { display: grid; }
+.up-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.up-chance { font-size: 34px; font-weight: 900; line-height: 1; letter-spacing: -0.5px; transition: color 0.3s ease; }
+.up-wheel-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.up-mult {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.25;
+  margin-top: 3px;
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.up-mult b { color: var(--gold); font-size: 13px; }
+.up-note { font-size: 12.5px; color: var(--muted); text-align: center; min-height: 18px; }
 .up-stake-info { font-size: 14px; color: var(--muted); }
 .up-stake-info b { color: var(--gold); }
 #upBtn { width: 100%; }
@@ -1075,7 +1166,9 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 .ol-sym.clearing {
   transform: scale(0.4) rotate(-8deg);
   opacity: 0;
-  transition: transform 0.19s ease-in, opacity 0.19s ease-in;
+  transition:
+    transform calc(0.19s * var(--ol-speed)) ease-in,
+    opacity calc(0.19s * var(--ol-speed)) ease-in;
 }
 .ol-orb {
   position: absolute;
@@ -1456,7 +1549,7 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
   height: 100%;
   overflow: visible;
   filter: drop-shadow(0 0 5px rgba(255, 204, 0, 0.6));
-  animation: linesFade 0.25s ease both;
+  animation: linesFade calc(0.25s * var(--ol-speed)) ease both;
 }
 @keyframes linesFade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1526,7 +1619,9 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 
 /* ===== ОЛИМП: ОРИГИНАЛЬНЫЕ PNG-АССЕТЫ СЛОТА ===== */
 .ol-sym {
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  transition:
+    transform calc(0.34s * var(--ol-speed)) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity calc(0.28s * var(--ol-speed)) ease;
   will-change: transform, opacity;
 }
 /* новый символ плавно падает сверху, не дёргая всю сетку */
@@ -1602,7 +1697,11 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 }
 
 .ol-bonus-banner {
-  display: none;
+  /* баннер всегда занимает место — иначе его появление/исчезновение
+     сдвигает всю страницу и при спине страница «прыгает» вниз */
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -1615,8 +1714,9 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
   letter-spacing: 1.6px;
   text-transform: uppercase;
   animation: bonusGlow 0.9s ease-in-out infinite alternate;
+  transition: opacity 0.25s ease;
 }
-.ol-bonus-banner.show { display: flex; }
+.ol-bonus-banner.show { visibility: visible; opacity: 1; }
 .ol-bonus-banner b { font-size: 17px; color: #fff; text-shadow: 0 0 14px rgba(255, 204, 0, 0.8); }
 @keyframes bonusGlow {
   from { box-shadow: inset 0 0 12px rgba(255,204,0,.05); }
@@ -1992,4 +2092,263 @@ h1, h2, h3, h4, h5, h6 {
 .btn {
   font-weight: 800 !important;
   letter-spacing: 1px;
+}
+
+/* =====================================================================
+   ЕДИНЫЙ ИГРОВОЙ ЛЭЙАУТ
+   Каждая мини-игра — одна рамка-слот, всё управление внутри неё (снизу),
+   чтобы кнопки не отрывались от игры. Один стиль кнопок, полей и панелей.
+   ===================================================================== */
+
+/* ---------------------- общая рамка игры ---------------------- */
+.game-box {
+  position: relative;
+  padding: 18px 18px 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background:
+    radial-gradient(900px 480px at 50% -10%, rgba(0, 210, 255, 0.10), transparent 62%),
+    var(--panel);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+/* --------------- панель управления внутри игры --------------- */
+.game-controls {
+  margin: 16px -18px 0;
+  padding: 14px 18px 18px;
+  border-top: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(7, 9, 13, 0.55), rgba(7, 9, 13, 0.94));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.game-controls .btn-spin { width: 100%; }
+.game-controls .spin-result { margin-top: 2px; }
+.game-btns { display: flex; gap: 10px; }
+.game-btns .btn { flex: 1; }
+#minesCash { width: auto; }
+
+/* --------------------------- рулетка -------------------------- */
+.roulette-box { max-width: 580px; margin: 0 auto; }
+.roulette-box .wheel-wrap { max-width: 420px; }
+
+/* --------------------------- сапёр ---------------------------- */
+.mines-box { max-width: 520px; margin: 0 auto; }
+.mines-stage { display: flex; justify-content: center; padding: 10px 0 6px; }
+.mines-box .mines-grid { width: 100%; max-width: 400px; padding: 4px; }
+
+/* ------------------- врата олимпа (слот) ---------------------- */
+.ol-stage {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ol-stage .ol-bonus-banner { margin: 0 -14px; }
+.ol-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ol-hint { min-height: 16px; font-size: 12.5px; font-weight: 700; color: var(--gold); }
+#olWin {
+  /* фиксированная высота: текст выигрыша меняется, но страница не должна прыгать */
+  min-height: 24px;
+  height: 24px;
+  line-height: 24px;
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* строка статуса — тоже постоянной высоты (2 строки), иначе на телефоне
+   длинный текст «БОНУСНАЯ ИГРА…» меняет высоту блока и сдвигает страницу */
+.ol-head .spin-result {
+  height: 40px;
+  min-height: 40px;
+  line-height: 20px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+/* внутри слота ничего не участвует в scroll-anchoring — спин не дёргает страницу */
+.ol-stage,
+.ol-info,
+.site-footer { overflow-anchor: none; }
+.ol-stage .ol-paytable {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+.ol-stage .ol-pay-row {
+  padding: 4px 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+/* управление олимпа — внутри слота, внизу */
+.ol-stage .ol-controls-bar {
+  margin: 4px -14px 0;
+  padding: 12px 14px 14px;
+  border: none;
+  border-top: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(180deg, rgba(7, 9, 13, 0.62), rgba(7, 9, 13, 0.96));
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+}
+.ol-stage .ol-control-row { margin-bottom: 8px; }
+
+/* --------------- единые кнопки управления играми -------------- */
+.btn-spin { padding: 15px; font-size: 15px; }
+.ol-btn-main,
+.btn-crash-main {
+  flex: 0 0 150px;
+  padding: 14px 0;
+  font-size: 14px;
+  font-weight: 900;
+}
+.btn-auto,
+.btn-buy {
+  height: 46px;
+  padding: 0 14px;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.btn-buy {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #04121a;
+  box-shadow: 0 8px 24px rgba(0, 210, 255, 0.35);
+}
+.btn-auto {
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+}
+.btn-auto.active {
+  background: linear-gradient(135deg, var(--green), #009624);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 8px 24px rgba(0, 255, 157, 0.35);
+}
+/* поля ставки — одна высота с кнопками */
+.game-controls input[type="number"],
+.ol-bet-wrap input,
+.crash-bet-wrap input { height: 46px; }
+
+/* --------------------------- адаптив -------------------------- */
+@media (max-width: 900px) {
+  .game-box { padding: 14px 14px 0; border-radius: 16px; }
+  .game-controls { margin: 12px -14px 0; padding: 12px 14px 16px; }
+  .ol-stage { padding: 0 10px; }
+  .ol-stage .ol-bonus-banner { margin: 0 -10px; }
+  .ol-stage .ol-controls-bar { margin: 4px -10px 0; }
+  .ol-btn-main,
+  .btn-crash-main { flex: 1 1 100%; }
+  .ol-bottom-bar { grid-template-columns: repeat(2, 1fr); }
+  .crash-stage { padding: 18px 12px 110px; }
+}
+
+/* ================== ОЛИМП: ИНФОРМАЦИОННЫЙ БЛОК (низ вкладки) ================== */
+.ol-info {
+  margin-top: 18px;
+  padding: 20px;
+  border-radius: 16px;
+  background:
+    radial-gradient(700px 300px at 20% 0%, rgba(168, 85, 247, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(24, 18, 44, 0.78), rgba(10, 12, 20, 0.92));
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  box-shadow: var(--shadow);
+}
+.ol-info-head { margin-bottom: 16px; }
+.ol-info-kicker {
+  font-size: 10px;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.85;
+}
+.ol-info-head h3 {
+  font-size: 20px;
+  font-weight: 900;
+  margin-top: 5px;
+  letter-spacing: 0.4px;
+}
+.ol-info-head p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 7px;
+  max-width: 760px;
+  line-height: 1.5;
+}
+.ol-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+.ol-info-card {
+  position: relative;
+  padding: 14px 15px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+.ol-info-card:hover {
+  border-color: rgba(212, 175, 55, 0.4);
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.05);
+}
+.ol-info-card b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.ol-info-num {
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #2b1c00;
+  background: linear-gradient(135deg, #ffd76a, #d99e00);
+  box-shadow: 0 2px 10px rgba(255, 204, 0, 0.25);
+}
+.ol-info-card p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #aab3c5;
+}
+.ol-info-foot {
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px dashed rgba(212, 175, 55, 0.2);
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+@media (max-width: 560px) {
+  .ol-info { padding: 15px; }
+  .ol-info-head h3 { font-size: 17px; }
+  .ol-info-grid { grid-template-columns: 1fr; }
 }
