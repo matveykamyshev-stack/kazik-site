@@ -83,13 +83,31 @@ body {
   color: var(--text);
   text-decoration: none;
   font-style: italic;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
 }
-.logo span {
+.logo-name { display: inline-block; }
+.logo-name > span {
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   text-shadow: 0 0 22px rgba(0, 210, 255, 0.35);
+}
+/* подпись под логотипом */
+.logo-tag {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 1.5px;
+  text-transform: lowercase;
+  color: var(--muted);
+  opacity: 0.85;
+  white-space: nowrap;
+  text-shadow: 0 0 12px rgba(0, 210, 255, 0.18);
 }
 
 .lvl-chip {
@@ -1798,6 +1816,7 @@ input[type="number"]:focus { border-color: var(--border-strong); box-shadow: 0 0
 
 @media (max-width: 560px) {
   .logo { font-size: 21px; }
+  .logo-tag { font-size: 8.5px; letter-spacing: 1px; margin-top: 4px; }
   .tabs { flex-wrap: wrap; }
   .tab { padding: 10px 14px; font-size: 13px; }
   .contents-strip { grid-template-columns: repeat(2, 1fr); }
