@@ -187,6 +187,11 @@ const CONFIG = {
   ],
   news: [
     {
+      date: '13.12.2026', version: '2.9', tag: 'Фича',
+      title: 'Режим «Контракт»',
+      text: 'Новая вкладка «Контракт» — оформляешь договор на любой предмет по фиксированной цене (45% рыночной). В контракт входит 3 попытки с шансом 15% и срок 5 минут. Кольцо с тиками показывает шанс, прогресс-бар считает использованные попытки, обратный отсчёт идёт до конца срока. До первой попытки контракт можно отменить с полным возвратом ₽. История контрактов и статистика — во вкладке «Аккаунт».'
+    },
+    {
       date: '12.12.2026', version: '2.8', tag: 'Фича',
       title: 'Авторизация и база пользователей',
       text: 'Добавлены стартовая авторизация (вход и регистрация), локальная база пользователей с хэшированием паролей (SHA-256), сессия и вкладка «Аккаунт»: редактирование профиля (логин, почта, смена пароля), статистика, список пользователей в базе и выход из аккаунта. При первом входе показывается единый диалог разрешений — дальше сайт ничего не спрашивает. Прогресс теперь привязан к аккаунту.'
@@ -267,7 +272,8 @@ function defaultState() {
     xp: 0,
     level: 1,
     inventory: [],           // {uid, skinId, at}
-    stats: { opens: 0, spins: 0, wins: 0, totalWon: 0, bestDrop: null, caseWon: 0 },
+    stats: { opens: 0, spins: 0, wins: 0, totalWon: 0, bestDrop: null, caseWon: 0, contracts: 0, contractWins: 0 },
+    contracts: { active: null, history: [] },  // режим «Контракт»
     sound: true,
     overrides: { cases: {} }, // {caseId: {skinId: chance}}
     gameSettings: {
@@ -287,6 +293,28 @@ let db = { users: [] };
 let currentUser = null;
 let pendingState = null;  /* прогресс до регистрации — переносится в новый аккаунт */
 let perms = { all: false, storage: true, games: true, sound: true, notifications: false };
+
+/* приведение данных режима «Контракт» к корректному виду (старые профили) */
+function normalizeContracts(c) {
+  const def = { active: null, history: [] };
+  if (!c || typeof c !== 'object') return def;
+  const active = c.active && typeof c.active === 'object' && c.active.skinId ? {
+    skinId: c.active.skinId,
+    price: Number(c.active.price) || 0,
+    chance: Number(c.active.chance) || 0,
+    attempts: Number(c.active.attempts) || 0,
+    used: Number(c.active.used) || 0,
+    startedAt: Number(c.active.startedAt) || Date.now(),
+    expiresAt: Number(c.active.expiresAt) || 0
+  } : null;
+  const history = Array.isArray(c.history) ? c.history.slice(-20).map(h => ({
+    skinId: h.skinId,
+    price: Number(h.price) || 0,
+    won: !!h.won,
+    at: Number(h.at) || Date.now()
+  })) : [];
+  return { active, history };
+}
 
 function loadDb() {
   try {
@@ -342,6 +370,7 @@ function stateFromUser(u) {
     level: typeof u.level === 'number' ? u.level : 1,
     inventory: Array.isArray(u.inventory) ? u.inventory : [],
     stats: Object.assign(defaultState().stats, u.stats || {}),
+    contracts: normalizeContracts(u.contracts),
     sound: u.sound !== false,
     overrides: Object.assign({ cases: {} }, u.overrides || {}),
     gameSettings: Object.assign({}, def.gameSettings, u.gameSettings || {})
@@ -355,6 +384,7 @@ function save() {
     currentUser.level = state.level;
     currentUser.inventory = state.inventory;
     currentUser.stats = state.stats;
+    currentUser.contracts = state.contracts;
     currentUser.sound = state.sound;
     currentUser.overrides = state.overrides;
     currentUser.gameSettings = state.gameSettings;
@@ -375,6 +405,7 @@ function load() {
       const def = defaultState();
       pendingState = Object.assign(def, d);
       pendingState.stats = Object.assign(defaultState().stats, d.stats || {});
+      pendingState.contracts = normalizeContracts(d.contracts);
       pendingState.overrides = Object.assign({ cases: {} }, d.overrides || {});
       pendingState.gameSettings = Object.assign({}, def.gameSettings, d.gameSettings || {});
       if (d.version !== STATE_VERSION && Array.isArray(d.users)) {
@@ -425,6 +456,7 @@ async function doRegister() {
     login, email, salt, hash, createdAt: Date.now(),
     balance: src.balance, xp: src.xp, level: src.level,
     inventory: src.inventory, stats: src.stats,
+    contracts: normalizeContracts(src.contracts),
     sound: src.sound, overrides: src.overrides
   };
   db.users.push(u);
@@ -460,6 +492,7 @@ function loginAs(id) {
   renderHeader();
   renderRouletteStats();
   renderAccount();
+  if (typeof renderContract === 'function') renderContract();
   $('authOverlay').classList.remove('open');
   if (!perms.all) setTimeout(() => $('permModal').classList.add('open'), 350);
 }
@@ -504,6 +537,14 @@ function renderAccount() {
   $('accStats').innerHTML =
     'Кейсов: <b>' + s.opens + '</b> · Спинов: <b>' + s.spins + '</b> · ' +
     'Побед: <b>' + s.wins + '</b> · Винрейт: <b>' + (s.spins ? Math.round(s.wins / s.spins * 100) : 0) + '%</b>';
+  const ctLine = document.getElementById('accContracts');
+  if (ctLine) {
+    const c = state.contracts || { active: null, history: [] };
+    const done = (c.history || []).length;
+    const won = (c.history || []).filter(h => h.won).length;
+    ctLine.innerHTML = 'Контрактов: <b>' + done + '</b> · Выполнено: <b>' + won + '</b> · ' +
+      'Винрейт: <b>' + (done ? Math.round(won / done * 100) : 0) + '%</b>';
+  }
 
   $('accDbCount').textContent = db.users.length;
   $('accUsersList').innerHTML = db.users.map(u =>
@@ -761,6 +802,7 @@ function initTabs() {
       if (btn.dataset.tab === 'inventory') renderInventory();
       if (btn.dataset.tab === 'cases') renderCases();
       if (btn.dataset.tab === 'upgrade') renderUpgrade();
+      if (btn.dataset.tab === 'contract') renderContract();
       if (btn.dataset.tab === 'account') renderAccount();
     });
   });
@@ -2062,6 +2104,418 @@ function initUpgrade() {
   drawUpWheel(-Math.PI / 2, 0);
 }
 
+/* ------------------------------ КОНТРАКТ ----------------------------- */
+/* Режим «Контракт»: фиксированная цена + 3 попытки + срок 5 минут.
+   Попытка выигрывает с фиксированным шансом 15%. */
+const CT_CHANCE = 0.15;          /* шанс за одну попытку */
+const CT_ATTEMPTS = 3;           /* количество попыток в контракте */
+const CT_PRICE_RATE = 0.45;      /* цена контракта от рыночной цены предмета */
+const CT_TTL = 5 * 60 * 1000;    /* срок действия контракта (5 минут) */
+const CT_RING_C = 2 * Math.PI * 100;
+
+let ct = { selected: null, spinning: false, tickTimer: null, result: null, flash: '' };
+
+function ctPriceOf(skin) {
+  return Math.max(10, Math.round(skin.price * CT_PRICE_RATE / 10) * 10);
+}
+
+/* итоговый шанс забрать предмет при n оставшихся попытках */
+function ctOverall(n) {
+  let p = 1;
+  for (let i = 0; i < n; i++) p *= (1 - CT_CHANCE);
+  return 1 - p;
+}
+
+function ctActive() {
+  return (state.contracts && state.contracts.active) || null;
+}
+
+function ctBuildTicks() {
+  const g = $('ctTicks');
+  if (!g || g.childNodes.length) return;
+  let s = '';
+  const N = 40;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * 360;
+    const major = i % 5 === 0;
+    const r1 = major ? 78 : 86;
+    s += '<line x1="120" y1="' + (120 - r1) + '" x2="120" y2="90" transform="rotate(' + a + ' 120 120)"' +
+         ' stroke="' + (major ? 'rgba(255,204,0,.28)' : 'rgba(255,255,255,.08)') + '"' +
+         ' stroke-width="' + (major ? 2 : 1.1) + '" stroke-linecap="round"/>';
+  }
+  g.innerHTML = s;
+}
+
+/* дуги шанса на кольце контракта (0 — верх, по часовой стрелке) */
+function ctDrawRing(chance) {
+  const ch = Math.max(0, Math.min(1, chance || 0));
+  const win = $('ctRingWin');
+  const lose = $('ctRingLose');
+  if (win) {
+    win.style.strokeDashoffset = String(CT_RING_C * (1 - ch));
+    win.style.opacity = ch > 0.002 ? '1' : '0';
+  }
+  if (lose) {
+    lose.style.strokeDashoffset = String(CT_RING_C * ch);
+    lose.style.opacity = ch < 0.998 ? '1' : '0';
+    lose.style.transform = 'rotate(' + (ch * 360) + 'deg)';
+  }
+}
+
+function ctFmtTime(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(s / 60);
+  return m + ':' + String(s % 60).padStart(2, '0');
+}
+
+function renderContract() {
+  const cat = $('ctCatalog');
+  if (!cat) return;
+
+  const skins = CONFIG.skins.slice().sort((a, b) => a.price - b.price);
+  cat.innerHTML = skins.map(s =>
+    '<div class="ct-item' + (ct.selected === s.id ? ' sel' : '') + '" data-skin="' + s.id + '" style="--rc:' + RARITY_COLORS[s.rarity] + '">' +
+      '<img src="' + s.img + '" alt="' + escapeHtml(s.name) + '" data-name="' + escapeHtml(s.name) + '" data-rarity="' + escapeHtml(s.rarity) + '" onerror="imgFail(this)">' +
+      '<div class="ui-name">' + escapeHtml(s.name) + '</div>' +
+      '<div class="ui-price">' + fmt(ctPriceOf(s)) + ' ₽</div>' +
+    '</div>'
+  ).join('');
+
+  cat.querySelectorAll('.ct-item').forEach(el => {
+    el.addEventListener('click', () => {
+      if (ct.spinning) return;
+      ct.selected = el.dataset.skin;
+      ct.result = null;
+      ct.flash = '';
+      Sfx.click();
+      renderContract();
+    });
+  });
+
+  const active = ctActive();
+  const res = ct.result;
+  const sheet = $('ctSheet');
+  const img = $('ctImg');
+  const name = $('ctName');
+  const rarity = $('ctRarity');
+  const priceEl = $('ctPrice');
+  const chanceEl = $('ctChance');
+  const attemptsEl = $('ctAttempts');
+  const overallEl = $('ctOverall');
+  const timerEl = $('ctTimer');
+  const usedEl = $('ctUsed');
+  const barEl = $('ctBar');
+  const ringChance = $('ctRingChance');
+  const buyBtn = $('ctBuy');
+  const tryBtn = $('ctTry');
+  const cancelBtn = $('ctCancel');
+  const statusEl = $('ctStatus');
+  const seal = $('ctSeal');
+  const noEl = $('ctNo');
+
+  if (sheet) sheet.classList.remove('active', 'done', 'failed');
+  if (seal) seal.className = 'ct-seal';
+
+  if (active) {
+    const sk = getSkin(active.skinId);
+    if (!sk) { /* предмет исчез — контракт аннулируется */ state.contracts.active = null; save(); return renderContract(); }
+    const left = Math.max(0, active.expiresAt - Date.now());
+    const leftTries = Math.max(0, active.attempts - active.used);
+
+    if (img) { img.src = sk.img; img.style.display = ''; }
+    if (name) name.textContent = sk.name;
+    if (rarity) { rarity.textContent = sk.rarity; rarity.style.color = RARITY_COLORS[sk.rarity]; }
+    if (priceEl) priceEl.textContent = fmt(active.price) + ' ₽';
+    if (chanceEl) chanceEl.textContent = (CT_CHANCE * 100).toFixed(1) + '%';
+    if (attemptsEl) attemptsEl.textContent = leftTries + ' / ' + active.attempts;
+    if (overallEl) overallEl.textContent = (ctOverall(leftTries) * 100).toFixed(1) + '%';
+    if (timerEl) {
+      timerEl.textContent = ctFmtTime(left);
+      timerEl.style.color = left < 60000 ? 'var(--red)' : 'var(--gold)';
+    }
+    if (usedEl) usedEl.textContent = active.used + ' / ' + active.attempts;
+    if (barEl) barEl.style.width = (active.attempts ? (active.used / active.attempts * 100) : 0) + '%';
+    if (ringChance) ringChance.textContent = (CT_CHANCE * 100).toFixed(0) + '%';
+    if (noEl) noEl.textContent = String(active.startedAt).slice(-6);
+    if (sheet) sheet.classList.add('active');
+
+    ctDrawRing(CT_CHANCE);
+
+    if (buyBtn) buyBtn.disabled = true;
+    if (tryBtn) { tryBtn.disabled = ct.spinning || leftTries <= 0 || left <= 0; tryBtn.textContent = ct.spinning ? 'ИДЁТ ПОПЫТКА…' : 'ИСПОЛНИТЬ ПОПЫТКУ'; }
+    if (cancelBtn) {
+      cancelBtn.disabled = ct.spinning || active.used > 0;
+      cancelBtn.textContent = active.used > 0 ? 'ОТКАЗ НЕДОСТУПЕН' : 'ОТМЕНИТЬ И ВЕРНУТЬ ₽';
+    }
+    if (statusEl) {
+      statusEl.textContent = ct.spinning
+        ? 'Идёт попытка…'
+        : (ct.flash || (left <= 0
+            ? 'Срок контракта истёк'
+            : (leftTries > 0
+                ? 'Контракт активен. Осталось попыток: ' + leftTries + '. Время: ' + ctFmtTime(left)
+                : 'Попытки закончились — контракт провален')));
+    }
+  } else if (res) {
+    /* показываем итог последнего контракта */
+    const sk = getSkin(res.skinId);
+    if (img) { img.src = sk ? sk.img : ''; img.style.display = sk ? '' : 'none'; }
+    if (name) name.textContent = sk ? sk.name : 'Контракт завершён';
+    if (rarity) { rarity.textContent = sk ? sk.rarity : '—'; rarity.style.color = sk ? RARITY_COLORS[sk.rarity] : ''; }
+    if (priceEl) priceEl.textContent = fmt(res.price) + ' ₽';
+    if (chanceEl) chanceEl.textContent = (CT_CHANCE * 100).toFixed(1) + '%';
+    if (attemptsEl) attemptsEl.textContent = res.used + ' / ' + CT_ATTEMPTS;
+    if (overallEl) overallEl.textContent = (ctOverall(CT_ATTEMPTS) * 100).toFixed(1) + '%';
+    if (timerEl) { timerEl.textContent = '—'; timerEl.style.color = ''; }
+    if (usedEl) usedEl.textContent = res.used + ' / ' + CT_ATTEMPTS;
+    if (barEl) barEl.style.width = (CT_ATTEMPTS ? (res.used / CT_ATTEMPTS * 100) : 0) + '%';
+    if (ringChance) ringChance.textContent = (CT_CHANCE * 100).toFixed(0) + '%';
+    if (noEl) noEl.textContent = res.no || '—';
+    if (sheet) sheet.classList.add(res.won ? 'done' : 'failed');
+    if (seal) seal.classList.add(res.won ? 'won' : 'lost');
+
+    ctDrawRing(CT_CHANCE);
+
+    const sel = ct.selected ? getSkin(ct.selected) : null;
+    if (buyBtn) {
+      buyBtn.disabled = !sel || state.balance < ctPriceOf(sel);
+      buyBtn.textContent = sel ? 'КУПИТЬ КОНТРАКТ — ' + fmt(ctPriceOf(sel)) + ' ₽' : 'КУПИТЬ КОНТРАКТ';
+    }
+    if (tryBtn) { tryBtn.disabled = true; tryBtn.textContent = 'ИСПОЛНИТЬ ПОПЫТКУ'; }
+    if (cancelBtn) { cancelBtn.disabled = true; cancelBtn.textContent = 'ОТМЕНИТЬ И ВЕРНУТЬ ₽'; }
+    if (statusEl) statusEl.innerHTML = res.message || '';
+  } else {
+    const sk = ct.selected ? getSkin(ct.selected) : null;
+    if (img) { img.src = sk ? sk.img : ''; img.style.display = sk ? '' : 'none'; }
+    if (name) name.textContent = sk ? sk.name : 'Контракт не выбран';
+    if (rarity) { rarity.textContent = sk ? sk.rarity : '—'; rarity.style.color = sk ? RARITY_COLORS[sk.rarity] : ''; }
+    if (priceEl) priceEl.textContent = sk ? fmt(ctPriceOf(sk)) + ' ₽' : '—';
+    if (chanceEl) chanceEl.textContent = (CT_CHANCE * 100).toFixed(1) + '%';
+    if (attemptsEl) attemptsEl.textContent = CT_ATTEMPTS;
+    if (overallEl) overallEl.textContent = (ctOverall(CT_ATTEMPTS) * 100).toFixed(1) + '%';
+    if (timerEl) { timerEl.textContent = ctFmtTime(CT_TTL); timerEl.style.color = ''; }
+    if (usedEl) usedEl.textContent = '0 / ' + CT_ATTEMPTS;
+    if (barEl) barEl.style.width = '0%';
+    if (ringChance) ringChance.textContent = (CT_CHANCE * 100).toFixed(0) + '%';
+    if (noEl) noEl.textContent = '—';
+
+    ctDrawRing(CT_CHANCE);
+
+    if (buyBtn) {
+      buyBtn.disabled = !sk || state.balance < ctPriceOf(sk);
+      buyBtn.textContent = sk ? 'КУПИТЬ КОНТРАКТ — ' + fmt(ctPriceOf(sk)) + ' ₽' : 'КУПИТЬ КОНТРАКТ';
+    }
+    if (tryBtn) { tryBtn.disabled = true; tryBtn.textContent = 'ИСПОЛНИТЬ ПОПЫТКУ'; }
+    if (cancelBtn) { cancelBtn.disabled = true; cancelBtn.textContent = 'ОТМЕНИТЬ И ВЕРНУТЬ ₽'; }
+    if (statusEl) {
+      statusEl.textContent = ct.spinning
+        ? 'Идёт попытка…'
+        : (ct.flash || (sk
+            ? (state.balance < ctPriceOf(sk)
+                ? 'Недостаточно средств: нужно ' + fmt(ctPriceOf(sk)) + ' ₽'
+                : 'Контракт не оформлен. Оплата спишется с баланса сразу.')
+            : 'Выбери контракт в каталоге слева'));
+    }
+  }
+
+  /* история контрактов */
+  const hist = $('ctHistory');
+  if (hist) {
+    const list = (state.contracts && state.contracts.history) || [];
+    hist.innerHTML = list.length ? list.slice().reverse().map(h => {
+      const sk = getSkin(h.skinId);
+      return '<div class="ct-hist-item' + (h.won ? ' won' : ' lost') + '">' +
+        '<img src="' + (sk ? sk.img : '') + '" alt="" onerror="imgFail(this)">' +
+        '<div class="ct-hist-info">' +
+          '<b>' + escapeHtml(sk ? sk.name : h.skinId) + '</b>' +
+          '<span>' + (h.won ? 'Контракт выполнен' : 'Контракт провален') + ' · ' + fmt(h.price) + ' ₽</span>' +
+        '</div>' +
+        '<span class="ct-hist-res">' + (h.won ? '✓' : '✕') + '</span>' +
+      '</div>';
+    }).join('') : '<div class="empty-state" style="padding:26px">Контрактов пока не было</div>';
+  }
+}
+
+/* оформление контракта: списание цены и запуск срока */
+function ctBuy() {
+  if (ct.spinning) return;
+  const sk = ct.selected ? getSkin(ct.selected) : null;
+  if (!sk) { showToast('Выбери предмет в каталоге', 'error'); return; }
+  if (ctActive()) { showToast('У тебя уже есть активный контракт', 'error'); return; }
+  const price = ctPriceOf(sk);
+  if (state.balance < price) { showToast('Недостаточно средств', 'error'); return; }
+
+  state.balance -= price;
+  ct.result = null;
+  ct.flash = '';
+  const now = Date.now();
+  state.contracts.active = {
+    skinId: sk.id,
+    price: price,
+    chance: CT_CHANCE,
+    attempts: CT_ATTEMPTS,
+    used: 0,
+    startedAt: now,
+    expiresAt: now + CT_TTL
+  };
+  state.stats.contracts = (state.stats.contracts || 0) + 1;
+  save();
+  Sfx.click();
+  showToast('Контракт оформлен: ' + sk.name, 'success');
+  ctStartTick();
+  renderContract();
+}
+
+/* одна попытка по контракту */
+async function ctAttempt() {
+  if (ct.spinning) return;
+  const active = ctActive();
+  if (!active) { showToast('Сначала оформи контракт', 'error'); return; }
+  if (Date.now() > active.expiresAt) { ctExpire(); return; }
+  const leftTries = active.attempts - active.used;
+  if (leftTries <= 0) { showToast('Попытки закончились', 'error'); return; }
+  const sk = getSkin(active.skinId);
+  if (!sk) { state.contracts.active = null; save(); return renderContract(); }
+
+  ct.spinning = true;
+  ct.flash = '';
+  active.used++;
+  save();
+  renderContract();
+
+  const win = Math.random() < CT_CHANCE;
+  const sector = CT_CHANCE * 360;
+  /* финальный угол стрелки: в зелёный сектор — победа, в красный — провал */
+  let final;
+  if (win) final = sector * (0.15 + Math.random() * 0.7);
+  else final = sector + (360 - sector) * (0.12 + Math.random() * 0.76);
+  final += 360 * 5;
+
+  const rotor = $('ctRotor');
+  const wheel = $('ctRing');
+  if (wheel) wheel.classList.add('spinning');
+  const dur = 2600, t0 = performance.now();
+  await new Promise(resolve => {
+    function fr(now) {
+      const k = Math.min((now - t0) / dur, 1);
+      const e = 1 - Math.pow(1 - k, 3);
+      if (rotor) rotor.style.transform = 'rotate(' + (final * e) + 'deg)';
+      if (k < 1) requestAnimationFrame(fr); else resolve();
+    }
+    requestAnimationFrame(fr);
+  });
+  if (wheel) wheel.classList.remove('spinning');
+
+  if (win) {
+    state.inventory.push({ uid: Date.now() + '_' + Math.floor(Math.random() * 1e6), skinId: sk.id, at: Date.now() });
+    state.stats.contractWins = (state.stats.contractWins || 0) + 1;
+    addXp(30, 'contract-win');
+    Sfx.win(true);
+    launchConfetti(90);
+    state.contracts.history.push({ skinId: sk.id, price: active.price, won: true, at: Date.now() });
+    state.contracts.active = null;
+    ct.result = {
+      skinId: sk.id, price: active.price, used: active.used, won: true,
+      no: String(active.startedAt).slice(-6),
+      message: 'КОНТРАКТ ВЫПОЛНЕН! Получен <b style="color:' + RARITY_COLORS[sk.rarity] + '">' + escapeHtml(sk.name) + '</b>'
+    };
+    showToast('Контракт выполнен: ' + sk.name, 'success');
+  } else {
+    addXp(5, 'contract-try');
+    Sfx.lose();
+    const left = active.attempts - active.used;
+    if (left <= 0) {
+      state.contracts.history.push({ skinId: sk.id, price: active.price, won: false, at: Date.now() });
+      state.contracts.active = null;
+      ct.result = {
+        skinId: sk.id, price: active.price, used: active.used, won: false,
+        no: String(active.startedAt).slice(-6),
+        message: 'Попытки закончились — контракт провален'
+      };
+      showToast('Контракт провален', 'error');
+    } else {
+      ct.flash = 'Попытка не удалась. Осталось попыток: ' + left;
+      showToast('Попытка не удалась', 'error');
+    }
+  }
+  if (state.contracts.history.length > 20) state.contracts.history = state.contracts.history.slice(-20);
+  ct.spinning = false;
+  save();
+  renderContract();
+  renderInventory();
+}
+
+/* отмена до первой попытки — полный возврат цены */
+function ctCancel() {
+  if (ct.spinning) return;
+  const active = ctActive();
+  if (!active) return;
+  if (active.used > 0) { showToast('После первой попытки отказ невозможен', 'error'); return; }
+  state.balance += active.price;
+  state.contracts.active = null;
+  ct.result = null;
+  ct.flash = 'Контракт отменён, ' + fmt(active.price) + ' ₽ возвращено';
+  save();
+  Sfx.click();
+  showToast('Контракт отменён, ' + fmt(active.price) + ' ₽ возвращено', 'success');
+  renderContract();
+}
+
+/* срок контракта истёк — попытки сгорают */
+function ctExpire() {
+  const active = ctActive();
+  if (!active) return;
+  const sk = getSkin(active.skinId);
+  state.contracts.history.push({
+    skinId: active.skinId, price: active.price, won: false, at: Date.now()
+  });
+  state.contracts.active = null;
+  ct.result = {
+    skinId: active.skinId, price: active.price, used: active.used, won: false,
+    no: String(active.startedAt).slice(-6),
+    message: 'Срок контракта истёк — попытки сгорели'
+  };
+  save();
+  showToast('Срок контракта истёк' + (sk ? ': ' + sk.name : ''), 'error');
+  renderContract();
+}
+
+/* секундный таймер: обновляет обратный отсчёт и ловит истечение срока */
+function ctTick() {
+  const active = ctActive();
+  if (!active) {
+    if (ct.tickTimer) { clearInterval(ct.tickTimer); ct.tickTimer = null; }
+    return;
+  }
+  if (Date.now() > active.expiresAt) { ctExpire(); return; }
+  const timerEl = $('ctTimer');
+  if (timerEl) {
+    const left = Math.max(0, active.expiresAt - Date.now());
+    timerEl.textContent = ctFmtTime(left);
+    timerEl.style.color = left < 60000 ? 'var(--red)' : 'var(--gold)';
+  }
+}
+
+function ctStartTick() {
+  if (ct.tickTimer) return;
+  ct.tickTimer = setInterval(ctTick, 1000);
+}
+
+function initContract() {
+  if (!$('ctCatalog')) return;
+  ctBuildTicks();
+  $('ctBuy').addEventListener('click', ctBuy);
+  $('ctTry').addEventListener('click', ctAttempt);
+  $('ctCancel').addEventListener('click', ctCancel);
+  ctDrawRing(CT_CHANCE);
+  /* если контракт был активен до перезагрузки — продолжаем отсчёт */
+  if (ctActive()) {
+    if (Date.now() > ctActive().expiresAt) ctExpire();
+    else ctStartTick();
+  }
+  renderContract();
+}
+
 /* ------------------------------- САПЁР ------------------------------- */
 const SVG_GEM = '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 2 L20 9 L12 22 L4 9 Z" fill="#00ff9d" opacity="0.9"/><path d="M12 2 L16 9 L12 22 L8 9 Z" fill="#b8ffe3" opacity="0.85"/></svg>';
 const SVG_BOMB = '<svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="14" r="7" fill="#ff4d4d"/><rect x="10.8" y="3" width="2.4" height="5" rx="1.2" fill="#8b94a7"/><path d="M13.4 5.5 q4.4 -2.2 5.2 2" stroke="#ffcc00" stroke-width="1.6" fill="none"/><circle cx="9.5" cy="11.5" r="2" fill="#ffb3b3" opacity="0.7"/></svg>';
@@ -2947,6 +3401,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initAdmin();
   initButtons();
   initUpgrade();
+  initContract();
   initMines();
   initOlympus();
   initCrash();
