@@ -189,7 +189,7 @@ const CONFIG = {
     {
       date: '13.12.2026', version: '3.0', tag: 'Фича',
       title: 'Sweet Bonanza и мобильный Олимп',
-      text: 'Новая вкладка «Sweet Bonanza» — слот в конфетной теме по механике оригинала: поле 6×5 без линий, выплаты за 6/8/10/12/15+ одинаковых конфет в любом месте, каскады (tumble), леденец-скаттер на 10 FREE SPINS и бомбы-множители x2–x100, которые остаются на поле до конца бонуса. Работает покупка бонуса, AUTO, начисление XP и сохранение активного бонуса при перезагрузке. В «Вратах Олимпа» на телефоне кнопки управления подняты прямо под слот, убран лишний «×1.00», таблица выплат стала горизонтальной лентой, а вкладки — компактнее.'
+      text: 'Новая вкладка «Sweet Bonanza» — слот по механике оригинала Pragmatic Play: поле 6×5 без линий, выплаты за 8/10/12+ одинаковых предметов в любом месте, каскады (tumble), леденец-скаттер на 10 FREE SPINS и бомбы-множители x2–x100, которые остаются на поле до конца бонуса. Символы — настоящие 3D-иконки оригинала (банан, виноград, арбуз, слива, яблоко, три вида желе, сердце, леденец и радужная бомба). Работают покупка бонуса, ANTE ×1.25, AUTO, начисление XP и сохранение активного бонуса при перезагрузке. В «Вратах Олимпа» на телефоне кнопки управления подняты прямо под слот, убран лишний «×1.00», таблица выплат стала горизонтальной лентой, а вкладки — компактнее.'
     },
     {
       date: '13.12.2026', version: '2.9', tag: 'Фича',
@@ -3207,33 +3207,32 @@ function initOlympus() {
 }
 
 /* ======================= SWEET BONANZA ======================= */
-/* Техника как у «Олимпа»: поле 6×5, выплаты за 6+ одинаковых конфет в любом
-   месте, каскады (tumble), бомбы-множители, FREE SPINS, AUTO, покупка бонуса.
-   Механики и таблица выплат повторяют оригинал Pragmatic Play:
-     • 6–7 / 8–9 / 10–11 / 12–14 / 15+ одинаковых символов;
+/* Настоящие символы и таблица выплат Pragmatic Play (Sweet Bonanza):
+     • выплаты за 8–9 / 10–11 / 12+ одинаковых символов в любом месте;
      • SCATTER (леденец): 4+ → 10 FREE SPINS, выплаты 3x/5x/100x;
      • бомбы x2–x100 только в FREE SPINS, остаются на поле до конца бонуса. */
 const BN_SYMBOLS = [
-  { id: 'swirl',  ru: 'Карамель',         color: '#ff9f43', pay: [2, 4, 8, 15, 50], w: 3.2 },
-  { id: 'grape',  ru: 'Виноград',         color: '#a855f7', pay: [2, 4, 8, 15, 50], w: 2.8 },
-  { id: 'apple',  ru: 'Зелёное яблоко',   color: '#22c55e', pay: [1.5, 2, 4, 8, 20], w: 2.4 },
-  { id: 'heart',  ru: 'Сердце',           color: '#ef4444', pay: [1.2, 2, 4, 6, 15], w: 2.2 },
-  { id: 'blue',   ru: 'Синяя конфета',    color: '#38bdf8', pay: [1, 1.5, 2, 4, 10], w: 2.0 },
-  { id: 'yellow', ru: 'Жёлтая карамель',  color: '#fde047', pay: [0.8, 1.2, 2, 3, 8], w: 1.8 },
-  { id: 'pink',   ru: 'Розовый кристалл', color: '#f472b6', pay: [0.6, 1, 1.5, 3, 6], w: 1.6 },
-  { id: 'mint',   ru: 'Мятная конфета',   color: '#2dd4bf', pay: [0.5, 0.8, 1.2, 2, 5], w: 1.4 }
+  { id: 'banana',  ru: 'Банан',            color: '#ffd93d', pay: [0.25, 0.75, 2],  w: 3.2, img: 'img/bonanza/banana.png' },
+  { id: 'grapes',  ru: 'Виноград',         color: '#7c4dff', pay: [0.4, 0.9, 4],    w: 2.8, img: 'img/bonanza/grapes.png' },
+  { id: 'melon',   ru: 'Арбуз',            color: '#22c55e', pay: [0.5, 1, 5],      w: 2.4, img: 'img/bonanza/watermelon.png' },
+  { id: 'plum',    ru: 'Слива',            color: '#e879f9', pay: [0.8, 1.2, 8],    w: 2.2, img: 'img/bonanza/plum.png' },
+  { id: 'apple',   ru: 'Яблоко',           color: '#ef4444', pay: [1, 1.5, 10],     w: 2.0, img: 'img/bonanza/apple.png' },
+  { id: 'jblue',   ru: 'Синяя конфета',    color: '#3b82f6', pay: [1.5, 2, 12],     w: 1.8, img: 'img/bonanza/jelly-blue.png' },
+  { id: 'jgreen',  ru: 'Зелёный кристалл', color: '#16a34a', pay: [2, 5, 15],       w: 1.6, img: 'img/bonanza/jelly-green.png' },
+  { id: 'jpurple', ru: 'Фиолетовый кристалл', color: '#d946ef', pay: [2.5, 10, 25], w: 1.4, img: 'img/bonanza/jelly-purple.png' },
+  { id: 'heart',   ru: 'Сердце',           color: '#ff2d55', pay: [10, 25, 50],     w: 1.2, img: 'img/bonanza/heart.png' }
 ];
-const BN_SCATTER = 'lolly';
+const BN_SCATTER = 'scatter';
 const BN_BOMB = 'bomb';
-const BN_COUNT_STEPS = [6, 8, 10, 12, 15];
+const BN_COUNT_STEPS = [8, 10, 12];
 const BN_WEIGHT_SUM = BN_SYMBOLS.reduce((a, s) => a + s.w, 0);
 const BN_BOMB_VALUES = [2, 2, 2, 3, 3, 5, 5, 8, 8, 10, 10, 15, 20, 25, 50, 100];
-/* 4+ леденца в основной игре: 10/15/20/30/50 фриспинов */
-const BN_FS_BASE = { 4: 10, 5: 15, 6: 20, 7: 30, 8: 50 };
-/* 3+ леденца во время бонуса: +5/10/15/20/30/50 фриспинов */
-const BN_FS_RETRIGGER = { 3: 5, 4: 10, 5: 15, 6: 20, 7: 30, 8: 50 };
+/* 4+ леденца в основной игре — 10 FREE SPINS */
+const BN_FS_BASE = 10;
+/* 3+ леденца во время бонуса — +5 FREE SPINS */
+const BN_FS_RETRIGGER = 5;
 /* выплаты за скаттер (× ставки) */
-const BN_SCATTER_PAY = { 3: 0, 4: 3, 5: 5, 6: 100, 7: 500, 8: 1000 };
+const BN_SCATTER_PAY = { 3: 0, 4: 3, 5: 5, 6: 100, 7: 100, 8: 100 };
 const BN_MAX_FS = 100;
 
 let bn = {
@@ -3245,62 +3244,76 @@ const BN_SPEED = 2;
 const bnDelay = ms => Math.round(ms * BN_SPEED);
 
 const BN_GLYPH_CACHE = {};
+/* запасные SVG-иконки на случай, если PNG не загрузился */
 function bnGlyph(id) {
   if (BN_GLYPH_CACHE[id]) return BN_GLYPH_CACHE[id];
   const g = {
-    swirl: '<circle cx="15" cy="16" r="12.6" fill="#ffb347"/>' +
-      '<path d="M15 16 q4.6 -5.4 8.4 -1 q3.4 3.9 -.9 7.2 q-4.3 3.3 -7.9 -1.1 q-3 -3.7 .4 -6.5 q3.1 -2.4 5.6 .7" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle cx="15" cy="16" r="12.6" fill="none" stroke="#ea580c" stroke-width="1.2"/>' +
-      '<ellipse cx="10" cy="9.5" rx="2.6" ry="1.7" fill="#fff" opacity=".5" transform="rotate(-25 10 9.5)"/>',
-    grape: '<path d="M16 9 q0 -5 5 -6" fill="none" stroke="#7c3f00" stroke-width="2.2" stroke-linecap="round"/>' +
+    banana: '<path d="M7 25 q0 -14 13 -16 q7 -1 8 -4 q1 3 -2 6 q-5 5 -6 12 q-1 6 -7 6 q-6 0 -6 -4z" fill="#ffd93d" stroke="#d9a404" stroke-width=".8"/>' +
+      '<path d="M9 24 q2 -11 13 -15" fill="none" stroke="#fff59d" stroke-width="1.4" opacity=".8"/>' +
+      '<path d="M26 5 l3 -2 l-1 4z" fill="#8d6e00"/>',
+    grapes: '<path d="M16 9 q0 -5 5 -6" fill="none" stroke="#7c3f00" stroke-width="2.2" stroke-linecap="round"/>' +
       '<path d="M21 3 q5 -1 6 3 q-4 2 -6 -3z" fill="#34d399"/>' +
-      '<circle cx="9.5" cy="14" r="5.2" fill="#8b5cf6"/>' +
-      '<circle cx="16" cy="12" r="5.6" fill="#a855f7"/>' +
-      '<circle cx="22" cy="16" r="5" fill="#7c3aed"/>' +
-      '<circle cx="12" cy="21" r="5.4" fill="#a855f7"/>' +
-      '<circle cx="19" cy="22.5" r="5" fill="#8b5cf6"/>' +
+      '<circle cx="9.5" cy="14" r="5.2" fill="#6d5cf0"/>' +
+      '<circle cx="16" cy="12" r="5.6" fill="#8b7bff"/>' +
+      '<circle cx="22" cy="16" r="5" fill="#5b4bd6"/>' +
+      '<circle cx="12" cy="21" r="5.4" fill="#7c6bf5"/>' +
+      '<circle cx="19" cy="22.5" r="5" fill="#6d5cf0"/>' +
       '<circle cx="13.5" cy="13" r="1.7" fill="#fff" opacity=".45"/>',
-    apple: '<path d="M15 10 q-9 -4 -10 6 q-1 10 6 13 q3 1 4 -1 q2 2 5 0 q7 -4 6 -13 q-1 -9 -10 -5z" fill="#22c55e"/>' +
+    melon: '<ellipse cx="15" cy="16" rx="12" ry="9.5" fill="#22c55e"/>' +
+      '<path d="M8 8 q3 8 1 16 M15 6.5 q0 9 0 19 M22 8 q-3 8 -1 16" fill="none" stroke="#15803d" stroke-width="1.8"/>' +
+      '<ellipse cx="10" cy="12" rx="2.6" ry="1.5" fill="#fff" opacity=".45" transform="rotate(-20 10 12)"/>',
+    plum: '<circle cx="15" cy="18" r="11" fill="#e879f9"/>' +
+      '<circle cx="15" cy="18" r="11" fill="none" stroke="#a21caf" stroke-width="1.2"/>' +
+      '<path d="M16 7 q1 -4 5 -4" fill="none" stroke="#7c3f00" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M20 4 q4 -2 6 2 q-4 2 -6 -2z" fill="#22c55e"/>' +
+      '<ellipse cx="11" cy="13" rx="3" ry="2" fill="#fff" opacity=".4" transform="rotate(-25 11 13)"/>',
+    apple: '<path d="M15 10 q-9 -4 -10 6 q-1 10 6 13 q3 1 4 -1 q2 2 5 0 q7 -4 6 -13 q-1 -9 -10 -5z" fill="#ef4444"/>' +
       '<path d="M15 10 q0 -6 4 -8 q1 5 -4 8z" fill="#15803d"/>' +
       '<path d="M16.5 8.5 q0 -4.5 5 -5.5" fill="none" stroke="#7c3f00" stroke-width="2" stroke-linecap="round"/>' +
-      '<ellipse cx="9.5" cy="17" rx="2.4" ry="3.4" fill="#fff" opacity=".35" transform="rotate(-20 9.5 17)"/>' +
-      '<path d="M15 10 q-9 -4 -10 6 q-1 10 6 13 q3 1 4 -1 z" fill="#000" opacity=".08"/>',
-    heart: '<path d="M15 28 C4.5 20.5 2.5 13.5 6.5 8.5 C10 4 15 6.5 15 11.5 C15 6.5 20 4 23.5 8.5 C27.5 13.5 25.5 20.5 15 28 Z" fill="#ef4444"/>' +
+      '<ellipse cx="9.5" cy="17" rx="2.4" ry="3.4" fill="#fff" opacity=".35" transform="rotate(-20 9.5 17)"/>',
+    jblue: '<rect x="6" y="7" width="18" height="18" rx="8" fill="#3b82f6"/>' +
+      '<rect x="10" y="11" width="10" height="10" rx="4.5" fill="none" stroke="#1d4ed8" stroke-width="1.6"/>' +
+      '<ellipse cx="10" cy="12" rx="2.4" ry="1.5" fill="#fff" opacity=".5" transform="rotate(-30 10 12)"/>',
+    jgreen: '<path d="M15 3 L26 10 L22 25 H8 L4 10 Z" fill="#16a34a"/>' +
+      '<path d="M15 3 L15 25 H8 L4 10 Z" fill="#fff" opacity=".14"/>' +
+      '<path d="M11 12 q4 -3 8 0 q0 5 -4 7 q-4 -2 -4 -7z" fill="none" stroke="#bbf7d0" stroke-width="1.6" opacity=".8"/>' +
+      '<ellipse cx="11" cy="9" rx="2.4" ry="1.4" fill="#fff" opacity=".45" transform="rotate(-30 11 9)"/>',
+    jpurple: '<rect x="5" y="7" width="20" height="18" rx="6" fill="#d946ef"/>' +
+      '<rect x="9" y="11" width="12" height="10" rx="4" fill="none" stroke="#a21caf" stroke-width="1.6"/>' +
+      '<ellipse cx="10" cy="12" rx="2.6" ry="1.5" fill="#fff" opacity=".5" transform="rotate(-30 10 12)"/>',
+    heart: '<path d="M15 28 C4.5 20.5 2.5 13.5 6.5 8.5 C10 4 15 6.5 15 11.5 C15 6.5 20 4 23.5 8.5 C27.5 13.5 25.5 20.5 15 28 Z" fill="#ff2d55"/>' +
       '<path d="M15 28 C4.5 20.5 2.5 13.5 6.5 8.5 C8.5 6 11.5 5.8 13.5 7.4 C10.5 11 10.5 20 15 28 Z" fill="#fff" opacity=".16"/>' +
       '<ellipse cx="9.5" cy="11.5" rx="2" ry="2.8" fill="#fff" opacity=".45" transform="rotate(-25 9.5 11.5)"/>',
-    blue: '<path d="M9 9 h12 v14 h-12 z" fill="#38bdf8"/>' +
-      '<path d="M9 9 L4 5 L4 12 Z" fill="#0ea5e9"/>' +
-      '<path d="M21 9 L26 5 L26 12 Z" fill="#0ea5e9"/>' +
-      '<path d="M9 23 L4 27 L4 20 Z" fill="#0ea5e9"/>' +
-      '<path d="M21 23 L26 27 L26 20 Z" fill="#0ea5e9"/>' +
-      '<path d="M11 9 h3 v14 h-3z M16.5 9 h2 v14 h-2z" fill="#fff" opacity=".38"/>' +
-      '<rect x="9" y="9" width="12" height="14" rx="3.4" fill="none" stroke="#0284c7" stroke-width="1.1"/>',
-    yellow: '<circle cx="15" cy="16" r="12" fill="#fde047"/>' +
-      '<path d="M6.5 10 q8.5 4.5 17 1.5" fill="none" stroke="#fff7a8" stroke-width="3" stroke-linecap="round" opacity=".85"/>' +
-      '<path d="M7 21 q8 -6 16 -3" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
-      '<circle cx="15" cy="16" r="12" fill="none" stroke="#ca8a04" stroke-width="1.2"/>',
-    pink: '<path d="M15 3 L26 12 L15 29 L4 12 Z" fill="#f472b6"/>' +
-      '<path d="M15 3 L15 29 L4 12 Z" fill="#fff" opacity=".22"/>' +
-      '<path d="M15 3 L26 12 L15 12 L4 12 Z" fill="#fff" opacity=".3"/>' +
-      '<path d="M15 12 L26 12 L15 29 Z" fill="#000" opacity=".12"/>',
-    mint: '<path d="M15 3 C21 9 24 14 24 19 a9 9 0 0 1 -18 0 C6 14 9 9 15 3 Z" fill="#2dd4bf"/>' +
-      '<path d="M10.5 19.5 a4.5 4.5 0 0 0 9 0" fill="none" stroke="#0f766e" stroke-width="1.4"/>' +
-      '<path d="M11 12 q3 -3 6 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/>',
-    lolly: '<rect x="13.8" y="15" width="2.6" height="15" rx="1.3" fill="#f8fafc"/>' +
+    scatter: '<rect x="13.8" y="15" width="2.6" height="15" rx="1.3" fill="#f8fafc"/>' +
       '<circle cx="15" cy="12" r="10" fill="#fff"/>' +
       '<path d="M15 12 q3.6 -4 6.6 -.6 q2.6 3 -1 5.5 q-3.6 2.5 -6 -.5 q-2 -2.6 .4 -4.6" fill="none" stroke="#ff4f95" stroke-width="2.6" stroke-linecap="round"/>' +
       '<circle cx="15" cy="12" r="10" fill="none" stroke="#e11d48" stroke-width="1.2"/>' +
       '<ellipse cx="11.5" cy="7.5" rx="2.2" ry="1.5" fill="#fff" opacity=".85" transform="rotate(-25 11.5 7.5)"/>',
-    bomb: '<circle cx="15" cy="18.5" r="10.8" fill="#1f2937"/>' +
-      '<circle cx="15" cy="18.5" r="10.8" fill="none" stroke="#6b7280" stroke-width="1.3"/>' +
-      '<path d="M16 8 q1.5 -5 5.5 -5" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<circle cx="22.5" cy="2.6" r="2.3" fill="#fbbf24"/>' +
-      '<ellipse cx="10.5" cy="14.5" rx="3" ry="2" fill="#fff" opacity=".25" transform="rotate(-25 10.5 14.5)"/>'
+    bomb: '<circle cx="15" cy="17" r="11.5" fill="#ff4f95"/>' +
+      '<path d="M4 11 q11 4 22 0 l0 3 q-11 4 -22 0z" fill="#fbbf24"/>' +
+      '<path d="M4 18 q11 4 22 0 l0 3 q-11 4 -22 0z" fill="#38bdf8"/>' +
+      '<path d="M4 24 q11 3 22 0 l-1 3 q-10 3 -20 0z" fill="#a855f7"/>' +
+      '<path d="M16 6 q2 -4 5 -4" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<ellipse cx="9" cy="10" rx="3" ry="1.8" fill="#fff" opacity=".55" transform="rotate(-25 9 10)"/>'
   };
-  const out = '<svg viewBox="0 0 30 32" xmlns="http://www.w3.org/2000/svg">' + (g[id] || g.swirl) + '</svg>';
+  const out = '<svg viewBox="0 0 30 32" xmlns="http://www.w3.org/2000/svg">' + (g[id] || g.heart) + '</svg>';
   BN_GLYPH_CACHE[id] = out;
   return out;
 }
+
+/* основной символ — настоящая PNG-иконка, SVG только как запасной вариант */
+function bnSymHtml(id) {
+  const s = BN_SYMBOLS.find(x => x.id === id);
+  const src = s ? s.img : 'img/bonanza/scatter.png';
+  const alt = s ? s.ru : 'Леденец';
+  return '<img src="' + src + '" alt="' + escapeHtml(alt) + '" data-sym="' + escapeHtml(s ? s.id : BN_SCATTER) + '" onerror="bnImgFail(this)">';
+}
+window.bnImgFail = function (el) {
+  el.onerror = null;
+  const id = el.dataset.sym || BN_SCATTER;
+  const wrap = el.parentElement;
+  if (wrap) wrap.innerHTML = bnGlyph(id);
+};
 
 function bnColor(v) {
   if (v && typeof v === 'object') return '#fbbf24';
@@ -3323,6 +3336,35 @@ function bnRandomSym(scatterChance) {
     if (r <= 0) return BN_SYMBOLS[i].id;
   }
   return BN_SYMBOLS[BN_SYMBOLS.length - 1].id;
+}
+
+/* В оригинале символы идут «лентами» (reel strips): одинаковые предметы
+   стоят подряд. Поэтому 8+ совпадений выпадают часто, а не раз в сто спинов.
+   Здесь собираем колонку из групп по 1–4 одинаковых символа. */
+function bnNewRuns(count, scatterChance) {
+  const out = [];
+  while (out.length < count) {
+    const sym = bnRandomSym(scatterChance);
+    let run = 1;
+    if (sym !== BN_SCATTER) {
+      const rr = Math.random();
+      if (rr > 0.93) run = 4;
+      else if (rr > 0.74) run = 3;
+      else if (rr > 0.44) run = 2;
+    }
+    for (let k = 0; k < run && out.length < count; k++) out.push(sym);
+  }
+  return out;
+}
+
+/* поле 6×5: каждая колонка — лента с кластерами одинаковых символов */
+function bnMakeGrid(scatterChance) {
+  const grid = new Array(30);
+  for (let c = 0; c < 6; c++) {
+    const col = bnNewRuns(5, scatterChance);
+    for (let r = 0; r < 5; r++) grid[r * 6 + c] = col[r];
+  }
+  return grid;
 }
 
 /* сумма множителей всех бомб на поле */
@@ -3348,7 +3390,9 @@ function bnBuildCells() {
 }
 
 function bnBombHtml(v) {
-  return '<span class="bn-bomb">' + bnGlyph(BN_BOMB) + '<b>x' + v + '</b></span>';
+  return '<span class="bn-bomb">' +
+    '<img src="img/bonanza/bomb.png" alt="" data-sym="bomb" onerror="bnImgFail(this)">' +
+    '<b>x' + v + '</b></span>';
 }
 
 function bnRender(grid, winIds) {
@@ -3364,7 +3408,7 @@ function bnRender(grid, winIds) {
     const key = bomb ? 'b' + v.bomb : String(v);
     if (cell.dataset.sym !== key) {
       cell.dataset.sym = key;
-      sym.innerHTML = bomb ? bnBombHtml(v.bomb) : bnGlyph(v);
+      sym.innerHTML = bomb ? bnBombHtml(v.bomb) : (v === BN_SCATTER ? bnSymHtml(BN_SCATTER) : bnSymHtml(v));
       sym.className = 'bn-sym' + (bomb ? ' bomb' : '') + (v === BN_SCATTER ? ' scatter' : '');
       sym.style.setProperty('--bnc', bnColor(v));
       sym.classList.add('dropping');
@@ -3391,12 +3435,22 @@ function bnTumble(grid, winSet, scatterChance) {
       else if (winSet.has(v)) { /* выигравшая конфета исчезает */ }
       else keep.push(v);
     }
+    /* свободные ячейки колонки: сначала внизу — уцелевшие символы */
+    const freeRows = [];
+    for (let r = 0; r < 5; r++) if (!(r in pinned)) freeRows.push(r);
     let k = keep.length - 1;
-    for (let r = 4; r >= 0; r--) {
-      if (pinned[r]) { next[r * 6 + c] = pinned[r]; continue; }
+    const newRows = [];
+    for (let idx = freeRows.length - 1; idx >= 0; idx--) {
+      const r = freeRows[idx];
       if (k >= 0) next[r * 6 + c] = keep[k--];
-      else next[r * 6 + c] = bnRandomSym(scatterChance);
+      else { next[r * 6 + c] = null; newRows.push(r); }
     }
+    /* сверху приходят новые символы — тоже лентами */
+    newRows.sort((a, b) => a - b);
+    const syms = bnNewRuns(newRows.length, scatterChance);
+    newRows.forEach((r, i) => { next[r * 6 + c] = syms[i]; });
+    /* закреплённые (леденец/бомбы) остаются на месте */
+    for (const r in pinned) next[r * 6 + c] = pinned[r];
   }
   return next;
 }
@@ -3437,8 +3491,8 @@ function renderBnPaytable() {
   const box = $('bnPaytable');
   if (box) {
     box.innerHTML = BN_SYMBOLS.map(s =>
-      '<div class="bn-pay-row">' + bnGlyph(s.id) +
-      escapeHtml(s.ru) + ' — 6+: <b>' + s.pay[0] + 'x</b> • 8+: <b>' + s.pay[1] + 'x</b> • 10+: <b>' + s.pay[2] + 'x</b> • 12+: <b>' + s.pay[3] + 'x</b> • 15+: <b>' + s.pay[4] + 'x</b></div>'
+      '<div class="bn-pay-row"><img src="' + s.img + '" alt="" onerror="this.style.display=\'none\'">' +
+      escapeHtml(s.ru) + ' — 8+: <b>' + s.pay[0] + 'x</b> • 10+: <b>' + s.pay[1] + 'x</b> • 12+: <b>' + s.pay[2] + 'x</b></div>'
     ).join('');
   }
   const note = $('bnPayNote');
@@ -3456,6 +3510,9 @@ function bnBonusUI() {
     const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
     set('bnBonusCount', String(bn.freeLeft));
     set('bnBonusMult', 'x' + Math.max(1, bn.totalMult));
+    /* статус тоже показывает актуальный множитель */
+    const st = $('bnStatus');
+    if (st && bn.spinning) st.textContent = 'FREE SPINS · множитель x' + Math.max(1, bn.totalMult);
   }
 }
 
@@ -3482,24 +3539,36 @@ function bnStopAuto() {
 function updateBnPrices() {
   const raw = parseInt($('bnBetBar').value, 10) || 100;
   const mult = (state.gameSettings && state.gameSettings.sbBonusPriceMult) ? state.gameSettings.sbBonusPriceMult : 100;
+  const anteBox = $('bnAnte');
+  const ante = !!(anteBox && anteBox.checked);
   const buy = $('bnBuyBtn');
-  if (buy) buy.textContent = 'КУПИТЬ БОНУС ×' + mult;
+  if (buy) {
+    buy.textContent = 'КУПИТЬ БОНУС ×' + mult;
+    /* в оригинале Buy Feature недоступен при Ante Bet */
+    buy.disabled = ante;
+  }
   const hint = $('bnCostHint');
-  if (hint) hint.textContent = 'Бонус: 10 FREE SPINS за ' + fmt(raw * mult) + ' ₽';
+  if (hint) hint.textContent = ante
+    ? 'Ante Bet ×1.25 — ставка ' + fmt(Math.round(raw * 1.25)) + ' ₽ · леденец выпадает чаще'
+    : 'Бонус: 10 FREE SPINS за ' + fmt(raw * mult) + ' ₽';
 }
 
 async function bnSpin(isFree) {
   if (bn.spinning) return;
   const inputBet = parseInt($('bnBetBar').value, 10);
+  /* Ante Bet: ставка ×1.25 и вдвое больше шанс леденца (как в оригинале) */
+  const ante = !isFree && !!($('bnAnte') && $('bnAnte').checked);
   if (!isFree) {
     if (!inputBet || inputBet < 1) { showToast('Введите ставку', 'error'); return; }
-    if (inputBet > state.balance) {
+    const cost = ante ? Math.round(inputBet * 1.25) : inputBet;
+    if (cost > state.balance) {
       showToast('Недостаточно средств', 'error');
       bnStopAuto();
       return;
     }
   }
-  const bet = isFree ? (bn.freeBet || inputBet || 100) : inputBet;
+  const bet = isFree ? (bn.freeBet || inputBet || 100)
+                     : (ante ? Math.round(inputBet * 1.25) : inputBet);
 
   bn.spinning = true;
   const releaseScrollGuard = gameScrollGuard();
@@ -3515,12 +3584,13 @@ async function bnSpin(isFree) {
   bnBonusUI();
   $('bnStatus').textContent = isFree
     ? 'FREE SPINS · множитель x' + Math.max(1, bn.totalMult)
-    : 'Спин... ищи 6+ одинаковых конфет';
+    : (ante ? 'ANTE BET ×1.25 · ставка ' + fmt(bet) + ' ₽ · ищи 8+ символов'
+            : 'Спин... ищи 8+ одинаковых конфет');
 
   /* поле: обычные конфеты + (в бонусе) бомбы, оставшиеся с прошлого фриспина */
   const baseChance = bnScatterChance();
-  const scatterChance = isFree ? baseChance * 1.6 : baseChance;
-  let grid = Array.from({ length: 30 }, () => bnRandomSym(scatterChance));
+  const scatterChance = isFree ? baseChance * 1.6 : (ante ? baseChance * 2 : baseChance);
+  let grid = bnMakeGrid(scatterChance);
   if (isFree) {
     Object.keys(bn.bombs).forEach(k => {
       const i = parseInt(k, 10);
@@ -3553,20 +3623,18 @@ async function bnSpin(isFree) {
   if (!isFree) {
     scatterPay = bet * (BN_SCATTER_PAY[scatterCount] || 0);
     if (scatterCount >= 4) {
-      const add = BN_FS_BASE[Math.min(8, scatterCount)];
-      bn.freeLeft = Math.min(BN_MAX_FS, bn.freeLeft + add);
+      bn.freeLeft = Math.min(BN_MAX_FS, bn.freeLeft + BN_FS_BASE);
       bn.freeBet = bet;
       bn.totalMult = 0;
       bn.bonusWinTotal = 0;
       bn.bombs = {};
       addXp(20, 'sb-scatter');
-      showToast(add + ' FREE SPINS! +20 XP', 'success');
+      showToast(BN_FS_BASE + ' FREE SPINS! +20 XP', 'success');
     }
   } else if (scatterCount >= 3) {
-    const add = BN_FS_RETRIGGER[Math.min(8, scatterCount)];
-    bn.freeLeft = Math.min(BN_MAX_FS, bn.freeLeft + add);
+    bn.freeLeft = Math.min(BN_MAX_FS, bn.freeLeft + BN_FS_RETRIGGER);
     addXp(20, 'sb-scatter');
-    showToast('+' + add + ' FREE SPINS! +20 XP', 'success');
+    showToast('+' + BN_FS_RETRIGGER + ' FREE SPINS! +20 XP', 'success');
   }
   bnBonusUI();
 
@@ -3679,6 +3747,10 @@ async function bnSpin(isFree) {
 
 function buyBnBonus() {
   if (bn.spinning || bn.freeLeft > 0) return;
+  if ($('bnAnte') && $('bnAnte').checked) {
+    showToast('Отключи Ante Bet, чтобы купить бонус', 'error');
+    return;
+  }
   const raw = parseInt($('bnBetBar').value, 10);
   if (!raw || raw < 1) { showToast('Введите ставку', 'error'); return; }
   const mult = (state.gameSettings && state.gameSettings.sbBonusPriceMult) ? state.gameSettings.sbBonusPriceMult : 100;
@@ -3746,6 +3818,8 @@ function initBonanza() {
     if (v) betBar.value = v;
     updateBnPrices();
   });
+  const anteBox = $('bnAnte');
+  if (anteBox) anteBox.addEventListener('change', updateBnPrices);
   updateBnPrices();
 }
 
