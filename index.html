@@ -46,6 +46,7 @@
     <button class="tab" data-tab="contract">Контракт</button>
     <button class="tab" data-tab="mines">Сапёр</button>
     <button class="tab" data-tab="olympus">Олимп</button>
+    <button class="tab" data-tab="bonanza" title="Sweet Bonanza">Sweet Bonanza</button>
     <button class="tab" data-tab="crash">Краш</button>
     <button class="tab" data-tab="inventory">Инвентарь</button>
     <button class="tab" data-tab="news">Новости</button>
@@ -320,6 +321,7 @@
         </div>
 
         <div class="ol-paytable" id="olPaytable"></div>
+        <div class="ol-pay-note" id="olPayNote"></div>
 
         <!-- Управление игрой — внутри слота, внизу -->
         <div class="ol-controls-bar">
@@ -333,7 +335,6 @@
             <button class="btn btn-buy" id="olBuyBtn">Купить бонус ×<span id="olBuyBarMult">100</span></button>
             <button class="btn btn-primary ol-btn-main" id="olMainBtn">СТАРТ</button>
           </div>
-          <div class="ol-mult-display" id="olMultBar">×1.00</div>
         </div>
       </div>
 
@@ -380,6 +381,99 @@
         <div class="ol-info-foot">
           <span>Игра демонстрационная: баланс и предметы виртуальные, реальных выплат нет.</span>
           <span>XP: спин +5 · фриспин +2 · каскад +10 · орб +5 · скаттер Зевса +25</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= SWEET BONANZA ===================== -->
+    <section class="page" id="page-bonanza">
+      <h2 class="page-title">Sweet <span>Bonanza</span></h2>
+      <div class="bn-stage">
+        <div class="bn-bonus-banner" id="bnBonusBanner">
+          <span>БОНУСНАЯ ИГРА</span>
+          <b><span id="bnBonusCount">10</span> FREE SPINS</b>
+          <span>ОБЩИЙ МНОЖИТЕЛЬ <b id="bnBonusMult">x1</b></span>
+        </div>
+
+        <div class="bn-head">
+          <div class="bn-hint" id="bnCostHint"></div>
+          <div class="spin-result" id="bnStatus">Собери 6+ одинаковых конфет в любом месте. Победы падают каскадом, бомбы-множители работают в FREE SPINS.</div>
+          <div class="bn-win" id="bnWin"></div>
+        </div>
+
+        <div class="bn-grid-wrap">
+          <div class="bn-grid" id="bnGrid"></div>
+        </div>
+
+        <!-- Управление игрой — сразу под слотом -->
+        <div class="bn-controls-bar">
+          <div class="bn-control-row">
+            <div class="bn-bet-wrap">
+              <span class="bn-bet-label">Ставка</span>
+              <input type="number" id="bnBetBar" value="100" min="10" step="10">
+              <span class="bn-bet-cur">₽</span>
+            </div>
+            <button class="btn btn-auto" id="bnAutoBtn">AUTO</button>
+            <button class="btn btn-buy" id="bnBuyBtn">Купить бонус ×100</button>
+            <button class="btn btn-primary bn-btn-main" id="bnMainBtn">СТАРТ</button>
+          </div>
+        </div>
+
+        <div class="bn-bottom-bar">
+          <div class="bn-bottom-cell"><span>ВЫИГРЫШ</span><b id="bnBottomWin">0 ₽</b></div>
+          <div class="bn-bottom-cell"><span>СТАВКА</span><b id="bnBottomBet">100 ₽</b></div>
+          <div class="bn-bottom-cell"><span>БОНУС</span><b id="bnBonusWinTotal">0 ₽</b></div>
+          <div class="bn-bottom-cell"><span>ПАДЕНИЯ</span><b id="bnBottomTumble">0</b></div>
+          <div class="bn-bottom-cell"><span>FREE SPINS</span><b id="bnBottomFs">—</b></div>
+        </div>
+
+        <div class="bn-paytable" id="bnPaytable"></div>
+        <div class="bn-pay-note" id="bnPayNote"></div>
+      </div>
+
+      <!-- ===== ИНФОРМАЦИОННЫЙ БЛОК — В САМЫЙ НИЗ ВКЛАДКИ ===== -->
+      <div class="ol-info bn-info">
+        <div class="ol-info-head">
+          <span class="ol-info-kicker">Sweet Bonanza · конфетный кэшбэк</span>
+          <h3>Как играть: конфеты, каскады, бомбы и фриспины</h3>
+          <p>Слот в формате 6×5 без линий — выигрыш собирается из 6+ одинаковых конфет в любом месте поля. Победы исчезают и падают вниз, а в бонусной игре на поле приземляются бомбы-множители.</p>
+        </div>
+
+        <div class="ol-info-grid">
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">1</span> Ставка и спин</b>
+            <p>Задай ставку и нажми «СТАРТ» — на поле 6×5 падают 30 конфет. «AUTO» крутит спины автоматически, «Купить бонус» сразу запускает 10 фриспинов за ×100 от ставки. За обычный спин +5 XP, за фриспин +2 XP.</p>
+          </div>
+
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">2</span> Выигрышные комбинации</b>
+            <p>Линий нет: выигрыш — это 6+ одинаковых конфет в любом месте поля. 6–7 шт. дают базовую выплату, 8–9 — среднюю, 10–11 — выше, 12–14 — высокую, 15+ — максимальную.</p>
+          </div>
+
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">3</span> Каскады (tumble)</b>
+            <p>Выигравшие конфеты растворяются, сверху падают новые, и выплаты за один спин складываются. «ПАДЕНИЯ» в нижней панели показывают число каскадов, каждый даёт +10 XP.</p>
+          </div>
+
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">4</span> Бомбы-множители</b>
+            <p>Только в FREE SPINS на поле падают бомбы со значением ×2…×100. Они не исчезают до конца бонуса, их множители складываются в общий множитель раунда и умножают все выигрыши (+5 XP за бомбу).</p>
+          </div>
+
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">5</span> FREE SPINS</b>
+            <p>4+ леденца (SCATTER) в обычном спине — 10 фриспинов с выплатой 3x/5x/100x за 4/5/6 леденцов. В бонусе 3+ леденца добавляют ещё 5 фриспинов. Итоговый выигрыш бонуса зачисляется на баланс.</p>
+          </div>
+
+          <div class="ol-info-card">
+            <b><span class="ol-info-num">6</span> Прогресс и хранение</b>
+            <p>Опыт растёт за спины, каскады, бомбы и скаттеры — уровень виден в шапке сайта. Баланс, активный бонус и настройки хранятся в твоём браузере и никуда не отправляются.</p>
+          </div>
+        </div>
+
+        <div class="ol-info-foot">
+          <span>Игра демонстрационная: баланс и предметы виртуальные, реальных выплат нет.</span>
+          <span>XP: спин +5 · фриспин +2 · каскад +10 · бомба +5 · леденец +20</span>
         </div>
       </div>
     </section>
@@ -447,6 +541,7 @@
           <div class="acc-balance"><span>Баланс</span><b id="accBalance">0 ₽</b></div>
           <div class="acc-date">На сайте с <span id="accRegDate">—</span></div>
           <div class="acc-stats" id="accStats"></div>
+          <div class="acc-stats" id="accSlots"></div>
           <div class="acc-stats" id="accContracts"></div>
           <div class="acc-actions">
             <button class="btn btn-ghost" id="accPermsBtn">Разрешения</button>
@@ -699,6 +794,16 @@
               <label>Цена покупки бонуса Олимпа (х от ставки)</label>
               <input type="number" id="olBonusPriceMult" min="10" step="1">
               <button class="btn btn-primary" id="admSetOlBonusPrice">Сохранить</button>
+            </div>
+            <div class="adm-set-row">
+              <label>Цена покупки бонуса Sweet Bonanza (х от ставки)</label>
+              <input type="number" id="sbBonusPriceMult" min="10" step="1">
+              <button class="btn btn-primary" id="admSetSbBonusPrice">Сохранить</button>
+            </div>
+            <div class="adm-set-row">
+              <label>Шанс леденца-скаттера Sweet Bonanza (в ячейке, %)</label>
+              <input type="number" id="sbScatterChance" min="0" max="20" step="0.1">
+              <button class="btn btn-primary" id="admSetSbScatter">Сохранить</button>
             </div>
             <div class="adm-set-row">
               <label>Скорость рулетки (сек)</label>

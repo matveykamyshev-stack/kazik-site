@@ -187,6 +187,11 @@ const CONFIG = {
   ],
   news: [
     {
+      date: '13.12.2026', version: '3.0', tag: 'Фича',
+      title: 'Sweet Bonanza и мобильный Олимп',
+      text: 'Новая вкладка «Sweet Bonanza» — слот в конфетной теме по механике оригинала: поле 6×5 без линий, выплаты за 6/8/10/12/15+ одинаковых конфет в любом месте, каскады (tumble), леденец-скаттер на 10 FREE SPINS и бомбы-множители x2–x100, которые остаются на поле до конца бонуса. Работает покупка бонуса, AUTO, начисление XP и сохранение активного бонуса при перезагрузке. В «Вратах Олимпа» на телефоне кнопки управления подняты прямо под слот, убран лишний «×1.00», таблица выплат стала горизонтальной лентой, а вкладки — компактнее.'
+    },
+    {
       date: '13.12.2026', version: '2.9', tag: 'Фича',
       title: 'Режим «Контракт»',
       text: 'Новая вкладка «Контракт» — оформляешь договор на любой предмет по фиксированной цене (45% рыночной). В контракт входит 3 попытки с шансом 15% и срок 5 минут. Кольцо с тиками показывает шанс, прогресс-бар считает использованные попытки, обратный отсчёт идёт до конца срока. До первой попытки контракт можно отменить с полным возвратом ₽. История контрактов и статистика — во вкладке «Аккаунт».'
@@ -272,13 +277,16 @@ function defaultState() {
     xp: 0,
     level: 1,
     inventory: [],           // {uid, skinId, at}
-    stats: { opens: 0, spins: 0, wins: 0, totalWon: 0, bestDrop: null, caseWon: 0, contracts: 0, contractWins: 0 },
+    stats: { opens: 0, spins: 0, wins: 0, totalWon: 0, bestDrop: null, caseWon: 0, contracts: 0, contractWins: 0, sbSpins: 0, sbWins: 0, sbBonus: 0 },
     contracts: { active: null, history: [] },  // режим «Контракт»
+    sbBonus: null,                           // активный бонус Sweet Bonanza
     sound: true,
     overrides: { cases: {} }, // {caseId: {skinId: chance}}
     gameSettings: {
       rouletteDuration: 8000,      // мс анимации рулетки
       olBonusPriceMult: 100,       // цена покупки бонуса Олимпа (х от ставки)
+      sbBonusPriceMult: 100,       // цена покупки бонуса Sweet Bonanza (х от ставки)
+      sbScatterChance: 2.2,        // шанс леденца-скаттера в ячейке Sweet Bonanza, %
       olScatterChance: 4.5,        // шанс скэттера Зевса в обычном спине, %
       caseWinChance: 40            // шанс (%) что редкий+ дроп выпадет из кейса
     }
@@ -314,6 +322,28 @@ function normalizeContracts(c) {
     at: Number(h.at) || Date.now()
   })) : [];
   return { active, history };
+}
+
+/* приведение активного бонуса Sweet Bonanza к корректному виду */
+function normalizeSbBonus(b) {
+  if (!b || typeof b !== 'object') return null;
+  const freeLeft = Math.max(0, Math.min(100, parseInt(b.freeLeft, 10) || 0));
+  if (!freeLeft) return null;
+  const bombs = {};
+  if (b.bombs && typeof b.bombs === 'object') {
+    Object.keys(b.bombs).forEach(k => {
+      const i = parseInt(k, 10);
+      const v = parseInt(b.bombs[k], 10);
+      if (i >= 0 && i < 30 && v > 0) bombs[i] = Math.min(100, v);
+    });
+  }
+  return {
+    freeLeft,
+    freeBet: Math.max(1, parseInt(b.freeBet, 10) || 100),
+    totalMult: Math.max(0, parseInt(b.totalMult, 10) || 0),
+    bonusWinTotal: Math.max(0, parseInt(b.bonusWinTotal, 10) || 0),
+    bombs
+  };
 }
 
 function loadDb() {
@@ -371,6 +401,7 @@ function stateFromUser(u) {
     inventory: Array.isArray(u.inventory) ? u.inventory : [],
     stats: Object.assign(defaultState().stats, u.stats || {}),
     contracts: normalizeContracts(u.contracts),
+    sbBonus: normalizeSbBonus(u.sbBonus),
     sound: u.sound !== false,
     overrides: Object.assign({ cases: {} }, u.overrides || {}),
     gameSettings: Object.assign({}, def.gameSettings, u.gameSettings || {})
@@ -385,6 +416,7 @@ function save() {
     currentUser.inventory = state.inventory;
     currentUser.stats = state.stats;
     currentUser.contracts = state.contracts;
+    currentUser.sbBonus = state.sbBonus;
     currentUser.sound = state.sound;
     currentUser.overrides = state.overrides;
     currentUser.gameSettings = state.gameSettings;
@@ -406,6 +438,7 @@ function load() {
       pendingState = Object.assign(def, d);
       pendingState.stats = Object.assign(defaultState().stats, d.stats || {});
       pendingState.contracts = normalizeContracts(d.contracts);
+      pendingState.sbBonus = normalizeSbBonus(d.sbBonus);
       pendingState.overrides = Object.assign({ cases: {} }, d.overrides || {});
       pendingState.gameSettings = Object.assign({}, def.gameSettings, d.gameSettings || {});
       if (d.version !== STATE_VERSION && Array.isArray(d.users)) {
@@ -457,6 +490,7 @@ async function doRegister() {
     balance: src.balance, xp: src.xp, level: src.level,
     inventory: src.inventory, stats: src.stats,
     contracts: normalizeContracts(src.contracts),
+    sbBonus: normalizeSbBonus(src.sbBonus),
     sound: src.sound, overrides: src.overrides
   };
   db.users.push(u);
@@ -544,6 +578,13 @@ function renderAccount() {
     const won = (c.history || []).filter(h => h.won).length;
     ctLine.innerHTML = 'Контрактов: <b>' + done + '</b> · Выполнено: <b>' + won + '</b> · ' +
       'Винрейт: <b>' + (done ? Math.round(won / done * 100) : 0) + '%</b>';
+  }
+  const slotsLine = document.getElementById('accSlots');
+  if (slotsLine) {
+    const sbSpins = s.sbSpins || 0;
+    const sbWins = s.sbWins || 0;
+    slotsLine.innerHTML = 'Sweet Bonanza: спинов <b>' + sbSpins + '</b> · побед <b>' + sbWins + '</b> · ' +
+      'винрейт <b>' + (sbSpins ? Math.round(sbWins / sbSpins * 100) : 0) + '%</b> · бонусов <b>' + (s.sbBonus || 0) + '</b>';
   }
 
   $('accDbCount').textContent = db.users.length;
@@ -1789,6 +1830,8 @@ function renderAdminUsers() {
 function renderAdminSettings() {
   const gs = state.gameSettings || {};
   $('olBonusPriceMult').value = gs.olBonusPriceMult || 100;
+  $('sbBonusPriceMult').value = gs.sbBonusPriceMult || 100;
+  $('sbScatterChance').value = (gs.sbScatterChance || 2.2).toFixed(1);
   $('rouletteSpeed').value = Math.round((gs.rouletteDuration || 8000) / 1000);
   $('olScatterChance').value = (gs.olScatterChance || 4.5).toFixed(1);
   $('caseWinChance').value = gs.caseWinChance || 40;
@@ -1803,6 +1846,24 @@ function initAdminSettings() {
     save(); saveDb();
     renderAdminSettings();
     showToast('Цена бонуса Олимпа сохранена', 'success');
+  });
+  $('admSetSbBonusPrice').addEventListener('click', () => {
+    const v = parseInt($('sbBonusPriceMult').value, 10);
+    if (!v || v < 10) { showToast('Введите корректный множитель', 'error'); return; }
+    state.gameSettings = state.gameSettings || {};
+    state.gameSettings.sbBonusPriceMult = v;
+    save(); saveDb();
+    renderAdminSettings();
+    showToast('Цена бонуса Sweet Bonanza сохранена', 'success');
+  });
+  $('admSetSbScatter').addEventListener('click', () => {
+    const v = parseFloat($('sbScatterChance').value);
+    if (isNaN(v) || v < 0 || v > 20) { showToast('Введите процент 0–20', 'error'); return; }
+    state.gameSettings = state.gameSettings || {};
+    state.gameSettings.sbScatterChance = v;
+    save(); saveDb();
+    renderAdminSettings();
+    showToast('Шанс леденца Sweet Bonanza сохранён: ' + v + '%', 'success');
   });
   $('admSetRouletteSpeed').addEventListener('click', () => {
     const v = parseInt($('rouletteSpeed').value, 10);
@@ -2854,12 +2915,16 @@ function olBottom(win, bet, mult, tumble) {
 
 function renderOlPaytable() {
   const box = $('olPaytable');
-  if (!box) return;
-  box.innerHTML = OL_SYMBOLS.map(s =>
-    '<div class="ol-pay-row"><img src="' + s.img + '" alt="" onerror="this.style.display=\'none\'">' +
-    escapeHtml(s.ru) + ' — 8+: <b>' + s.pay[0] + 'x</b> • 10+: <b>' + s.pay[1] + 'x</b> • 12+: <b>' + s.pay[2] + 'x</b></div>'
-  ).join('') +
-    '<div class="ol-pay-note">Зевс (SCATTER): 4+ символа — 15 FREE SPINS, выплаты 3x/5x/100x. Крылатые орбы x2–500 умножают выигрыш; во FREE SPINS они накапливаются.</div>';
+  if (box) {
+    box.innerHTML = OL_SYMBOLS.map(s =>
+      '<div class="ol-pay-row"><img src="' + s.img + '" alt="" onerror="this.style.display=\'none\'">' +
+      escapeHtml(s.ru) + ' — 8+: <b>' + s.pay[0] + 'x</b> • 10+: <b>' + s.pay[1] + 'x</b> • 12+: <b>' + s.pay[2] + 'x</b></div>'
+    ).join('');
+  }
+  const note = $('olPayNote');
+  if (note) {
+    note.textContent = 'Зевс (SCATTER): 4+ символа — 15 FREE SPINS, выплаты 3x/5x/100x. Крылатые орбы x2–500 умножают выигрыш; во FREE SPINS они накапливаются.';
+  }
 }
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -2869,7 +2934,7 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 /* Защита от «прыжка» страницы во время спина:
    если браузер сам сдвинет scroll (из-за изменения высоты блоков),
    возвращаем пользователя на ту же позицию. Ручной скролл не трогаем. */
-function olScrollGuard() {
+function gameScrollGuard() {
   const startY = window.scrollY;
   let userMoved = false;
   let restoring = false;
@@ -2911,7 +2976,7 @@ async function olSpin(isFree) {
                      : (ante ? Math.round(inputBet * 1.25) : inputBet);
 
   ol.spinning = true;
-  const releaseScrollGuard = olScrollGuard();
+  const releaseScrollGuard = gameScrollGuard();
   const mainBtn = $('olMainBtn');
   if (mainBtn) {
     mainBtn.textContent = 'СПИН';
@@ -3139,6 +3204,549 @@ function initOlympus() {
   const ante = $('olAnte');
   if (ante) ante.addEventListener('change', updateOlPrices);
   updateOlPrices();
+}
+
+/* ======================= SWEET BONANZA ======================= */
+/* Техника как у «Олимпа»: поле 6×5, выплаты за 6+ одинаковых конфет в любом
+   месте, каскады (tumble), бомбы-множители, FREE SPINS, AUTO, покупка бонуса.
+   Механики и таблица выплат повторяют оригинал Pragmatic Play:
+     • 6–7 / 8–9 / 10–11 / 12–14 / 15+ одинаковых символов;
+     • SCATTER (леденец): 4+ → 10 FREE SPINS, выплаты 3x/5x/100x;
+     • бомбы x2–x100 только в FREE SPINS, остаются на поле до конца бонуса. */
+const BN_SYMBOLS = [
+  { id: 'swirl',  ru: 'Карамель',         color: '#ff9f43', pay: [2, 4, 8, 15, 50], w: 3.2 },
+  { id: 'grape',  ru: 'Виноград',         color: '#a855f7', pay: [2, 4, 8, 15, 50], w: 2.8 },
+  { id: 'apple',  ru: 'Зелёное яблоко',   color: '#22c55e', pay: [1.5, 2, 4, 8, 20], w: 2.4 },
+  { id: 'heart',  ru: 'Сердце',           color: '#ef4444', pay: [1.2, 2, 4, 6, 15], w: 2.2 },
+  { id: 'blue',   ru: 'Синяя конфета',    color: '#38bdf8', pay: [1, 1.5, 2, 4, 10], w: 2.0 },
+  { id: 'yellow', ru: 'Жёлтая карамель',  color: '#fde047', pay: [0.8, 1.2, 2, 3, 8], w: 1.8 },
+  { id: 'pink',   ru: 'Розовый кристалл', color: '#f472b6', pay: [0.6, 1, 1.5, 3, 6], w: 1.6 },
+  { id: 'mint',   ru: 'Мятная конфета',   color: '#2dd4bf', pay: [0.5, 0.8, 1.2, 2, 5], w: 1.4 }
+];
+const BN_SCATTER = 'lolly';
+const BN_BOMB = 'bomb';
+const BN_COUNT_STEPS = [6, 8, 10, 12, 15];
+const BN_WEIGHT_SUM = BN_SYMBOLS.reduce((a, s) => a + s.w, 0);
+const BN_BOMB_VALUES = [2, 2, 2, 3, 3, 5, 5, 8, 8, 10, 10, 15, 20, 25, 50, 100];
+/* 4+ леденца в основной игре: 10/15/20/30/50 фриспинов */
+const BN_FS_BASE = { 4: 10, 5: 15, 6: 20, 7: 30, 8: 50 };
+/* 3+ леденца во время бонуса: +5/10/15/20/30/50 фриспинов */
+const BN_FS_RETRIGGER = { 3: 5, 4: 10, 5: 15, 6: 20, 7: 30, 8: 50 };
+/* выплаты за скаттер (× ставки) */
+const BN_SCATTER_PAY = { 3: 0, 4: 3, 5: 5, 6: 100, 7: 500, 8: 1000 };
+const BN_MAX_FS = 100;
+
+let bn = {
+  inited: false, spinning: false, freeLeft: 0, freeBet: 0,
+  totalMult: 0, bonusWinTotal: 0, auto: false, cells: [], bombs: {}, shownWin: 0
+};
+/* скорость анимаций — как у Олимпа (×2, чтобы каскады читались) */
+const BN_SPEED = 2;
+const bnDelay = ms => Math.round(ms * BN_SPEED);
+
+const BN_GLYPH_CACHE = {};
+function bnGlyph(id) {
+  if (BN_GLYPH_CACHE[id]) return BN_GLYPH_CACHE[id];
+  const g = {
+    swirl: '<circle cx="15" cy="16" r="12.6" fill="#ffb347"/>' +
+      '<path d="M15 16 q4.6 -5.4 8.4 -1 q3.4 3.9 -.9 7.2 q-4.3 3.3 -7.9 -1.1 q-3 -3.7 .4 -6.5 q3.1 -2.4 5.6 .7" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="15" cy="16" r="12.6" fill="none" stroke="#ea580c" stroke-width="1.2"/>' +
+      '<ellipse cx="10" cy="9.5" rx="2.6" ry="1.7" fill="#fff" opacity=".5" transform="rotate(-25 10 9.5)"/>',
+    grape: '<path d="M16 9 q0 -5 5 -6" fill="none" stroke="#7c3f00" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M21 3 q5 -1 6 3 q-4 2 -6 -3z" fill="#34d399"/>' +
+      '<circle cx="9.5" cy="14" r="5.2" fill="#8b5cf6"/>' +
+      '<circle cx="16" cy="12" r="5.6" fill="#a855f7"/>' +
+      '<circle cx="22" cy="16" r="5" fill="#7c3aed"/>' +
+      '<circle cx="12" cy="21" r="5.4" fill="#a855f7"/>' +
+      '<circle cx="19" cy="22.5" r="5" fill="#8b5cf6"/>' +
+      '<circle cx="13.5" cy="13" r="1.7" fill="#fff" opacity=".45"/>',
+    apple: '<path d="M15 10 q-9 -4 -10 6 q-1 10 6 13 q3 1 4 -1 q2 2 5 0 q7 -4 6 -13 q-1 -9 -10 -5z" fill="#22c55e"/>' +
+      '<path d="M15 10 q0 -6 4 -8 q1 5 -4 8z" fill="#15803d"/>' +
+      '<path d="M16.5 8.5 q0 -4.5 5 -5.5" fill="none" stroke="#7c3f00" stroke-width="2" stroke-linecap="round"/>' +
+      '<ellipse cx="9.5" cy="17" rx="2.4" ry="3.4" fill="#fff" opacity=".35" transform="rotate(-20 9.5 17)"/>' +
+      '<path d="M15 10 q-9 -4 -10 6 q-1 10 6 13 q3 1 4 -1 z" fill="#000" opacity=".08"/>',
+    heart: '<path d="M15 28 C4.5 20.5 2.5 13.5 6.5 8.5 C10 4 15 6.5 15 11.5 C15 6.5 20 4 23.5 8.5 C27.5 13.5 25.5 20.5 15 28 Z" fill="#ef4444"/>' +
+      '<path d="M15 28 C4.5 20.5 2.5 13.5 6.5 8.5 C8.5 6 11.5 5.8 13.5 7.4 C10.5 11 10.5 20 15 28 Z" fill="#fff" opacity=".16"/>' +
+      '<ellipse cx="9.5" cy="11.5" rx="2" ry="2.8" fill="#fff" opacity=".45" transform="rotate(-25 9.5 11.5)"/>',
+    blue: '<path d="M9 9 h12 v14 h-12 z" fill="#38bdf8"/>' +
+      '<path d="M9 9 L4 5 L4 12 Z" fill="#0ea5e9"/>' +
+      '<path d="M21 9 L26 5 L26 12 Z" fill="#0ea5e9"/>' +
+      '<path d="M9 23 L4 27 L4 20 Z" fill="#0ea5e9"/>' +
+      '<path d="M21 23 L26 27 L26 20 Z" fill="#0ea5e9"/>' +
+      '<path d="M11 9 h3 v14 h-3z M16.5 9 h2 v14 h-2z" fill="#fff" opacity=".38"/>' +
+      '<rect x="9" y="9" width="12" height="14" rx="3.4" fill="none" stroke="#0284c7" stroke-width="1.1"/>',
+    yellow: '<circle cx="15" cy="16" r="12" fill="#fde047"/>' +
+      '<path d="M6.5 10 q8.5 4.5 17 1.5" fill="none" stroke="#fff7a8" stroke-width="3" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M7 21 q8 -6 16 -3" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
+      '<circle cx="15" cy="16" r="12" fill="none" stroke="#ca8a04" stroke-width="1.2"/>',
+    pink: '<path d="M15 3 L26 12 L15 29 L4 12 Z" fill="#f472b6"/>' +
+      '<path d="M15 3 L15 29 L4 12 Z" fill="#fff" opacity=".22"/>' +
+      '<path d="M15 3 L26 12 L15 12 L4 12 Z" fill="#fff" opacity=".3"/>' +
+      '<path d="M15 12 L26 12 L15 29 Z" fill="#000" opacity=".12"/>',
+    mint: '<path d="M15 3 C21 9 24 14 24 19 a9 9 0 0 1 -18 0 C6 14 9 9 15 3 Z" fill="#2dd4bf"/>' +
+      '<path d="M10.5 19.5 a4.5 4.5 0 0 0 9 0" fill="none" stroke="#0f766e" stroke-width="1.4"/>' +
+      '<path d="M11 12 q3 -3 6 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/>',
+    lolly: '<rect x="13.8" y="15" width="2.6" height="15" rx="1.3" fill="#f8fafc"/>' +
+      '<circle cx="15" cy="12" r="10" fill="#fff"/>' +
+      '<path d="M15 12 q3.6 -4 6.6 -.6 q2.6 3 -1 5.5 q-3.6 2.5 -6 -.5 q-2 -2.6 .4 -4.6" fill="none" stroke="#ff4f95" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<circle cx="15" cy="12" r="10" fill="none" stroke="#e11d48" stroke-width="1.2"/>' +
+      '<ellipse cx="11.5" cy="7.5" rx="2.2" ry="1.5" fill="#fff" opacity=".85" transform="rotate(-25 11.5 7.5)"/>',
+    bomb: '<circle cx="15" cy="18.5" r="10.8" fill="#1f2937"/>' +
+      '<circle cx="15" cy="18.5" r="10.8" fill="none" stroke="#6b7280" stroke-width="1.3"/>' +
+      '<path d="M16 8 q1.5 -5 5.5 -5" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<circle cx="22.5" cy="2.6" r="2.3" fill="#fbbf24"/>' +
+      '<ellipse cx="10.5" cy="14.5" rx="3" ry="2" fill="#fff" opacity=".25" transform="rotate(-25 10.5 14.5)"/>'
+  };
+  const out = '<svg viewBox="0 0 30 32" xmlns="http://www.w3.org/2000/svg">' + (g[id] || g.swirl) + '</svg>';
+  BN_GLYPH_CACHE[id] = out;
+  return out;
+}
+
+function bnColor(v) {
+  if (v && typeof v === 'object') return '#fbbf24';
+  if (v === BN_SCATTER) return '#ff4f95';
+  const s = BN_SYMBOLS.find(x => x.id === v);
+  return s ? s.color : '#ff6fae';
+}
+
+function bnScatterChance() {
+  const gs = state.gameSettings || {};
+  const v = parseFloat(gs.sbScatterChance);
+  return isNaN(v) ? 2.2 : v;
+}
+
+function bnRandomSym(scatterChance) {
+  if (Math.random() < (scatterChance / 100)) return BN_SCATTER;
+  let r = Math.random() * BN_WEIGHT_SUM;
+  for (let i = 0; i < BN_SYMBOLS.length; i++) {
+    r -= BN_SYMBOLS[i].w;
+    if (r <= 0) return BN_SYMBOLS[i].id;
+  }
+  return BN_SYMBOLS[BN_SYMBOLS.length - 1].id;
+}
+
+/* сумма множителей всех бомб на поле */
+function bnBombSum(grid) {
+  let s = 0;
+  (grid || []).forEach(v => { if (v && typeof v === 'object' && v.bomb) s += v.bomb; });
+  return s;
+}
+
+/* ячейки создаются один раз — иначе анимация начинается заново */
+function bnBuildCells() {
+  const g = $('bnGrid');
+  if (!g || bn.cells.length) return;
+  g.innerHTML = '';
+  bn.cells = [];
+  for (let i = 0; i < 30; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'bn-cell';
+    cell.innerHTML = '<div class="bn-sym"></div>';
+    g.appendChild(cell);
+    bn.cells.push(cell);
+  }
+}
+
+function bnBombHtml(v) {
+  return '<span class="bn-bomb">' + bnGlyph(BN_BOMB) + '<b>x' + v + '</b></span>';
+}
+
+function bnRender(grid, winIds) {
+  const g = $('bnGrid');
+  if (!g) return;
+  bnBuildCells();
+
+  grid.forEach((v, i) => {
+    const cell = bn.cells[i];
+    const sym = cell.firstElementChild;
+    sym.classList.remove('clearing');
+    const bomb = !!(v && typeof v === 'object' && v.bomb);
+    const key = bomb ? 'b' + v.bomb : String(v);
+    if (cell.dataset.sym !== key) {
+      cell.dataset.sym = key;
+      sym.innerHTML = bomb ? bnBombHtml(v.bomb) : bnGlyph(v);
+      sym.className = 'bn-sym' + (bomb ? ' bomb' : '') + (v === BN_SCATTER ? ' scatter' : '');
+      sym.style.setProperty('--bnc', bnColor(v));
+      sym.classList.add('dropping');
+      sym.style.transitionDelay = bnDelay((i % 6) * 16) + 'ms';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        sym.classList.remove('dropping');
+        setTimeout(() => { sym.style.transitionDelay = ''; }, bnDelay(420));
+      }));
+    }
+    cell.classList.toggle('win', !!(winIds && winIds.indexOf(v) !== -1));
+  });
+}
+
+/* каскад: выигравшие конфеты исчезают, бомбы и леденцы остаются на месте */
+function bnTumble(grid, winSet, scatterChance) {
+  const next = new Array(30);
+  for (let c = 0; c < 6; c++) {
+    const pinned = {};
+    const keep = [];
+    for (let r = 0; r < 5; r++) {
+      const i = r * 6 + c;
+      const v = grid[i];
+      if (!v || typeof v === 'object' || v === BN_SCATTER) pinned[r] = v;
+      else if (winSet.has(v)) { /* выигравшая конфета исчезает */ }
+      else keep.push(v);
+    }
+    let k = keep.length - 1;
+    for (let r = 4; r >= 0; r--) {
+      if (pinned[r]) { next[r * 6 + c] = pinned[r]; continue; }
+      if (k >= 0) next[r * 6 + c] = keep[k--];
+      else next[r * 6 + c] = bnRandomSym(scatterChance);
+    }
+  }
+  return next;
+}
+
+/* плавный счётчик выигрыша */
+let bnWinAnim = null;
+function bnBottom(win, bet, mult, tumble) {
+  const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+  const el = $('bnBottomWin');
+  if (el) {
+    const target = Math.round(win);
+    const from = bn.shownWin || 0;
+    if (bnWinAnim) cancelAnimationFrame(bnWinAnim);
+    if (Math.abs(target - from) < 2) {
+      bn.shownWin = target;
+      el.textContent = fmt(target) + ' ₽';
+    } else {
+      const t0 = performance.now();
+      const dur = 400;
+      const step = (now) => {
+        const k = Math.min((now - t0) / dur, 1);
+        const e = 1 - Math.pow(1 - k, 3);
+        const v = Math.round(from + (target - from) * e);
+        bn.shownWin = v;
+        el.textContent = fmt(v) + ' ₽';
+        if (k < 1) bnWinAnim = requestAnimationFrame(step);
+      };
+      bnWinAnim = requestAnimationFrame(step);
+    }
+  }
+  set('bnBottomBet', fmt(bet) + ' ₽');
+  set('bnBonusWinTotal', fmt(bn.bonusWinTotal) + ' ₽');
+  set('bnBottomTumble', String(tumble));
+  set('bnBottomFs', bn.freeLeft > 0 ? String(bn.freeLeft) : '—');
+}
+
+function renderBnPaytable() {
+  const box = $('bnPaytable');
+  if (box) {
+    box.innerHTML = BN_SYMBOLS.map(s =>
+      '<div class="bn-pay-row">' + bnGlyph(s.id) +
+      escapeHtml(s.ru) + ' — 6+: <b>' + s.pay[0] + 'x</b> • 8+: <b>' + s.pay[1] + 'x</b> • 10+: <b>' + s.pay[2] + 'x</b> • 12+: <b>' + s.pay[3] + 'x</b> • 15+: <b>' + s.pay[4] + 'x</b></div>'
+    ).join('');
+  }
+  const note = $('bnPayNote');
+  if (note) {
+    note.textContent = 'Леденец (SCATTER): 4+ — 10 FREE SPINS, выплаты 3x/5x/100x. Бомбы x2–x100 выпадают только в FREE SPINS, остаются на поле и умножают все выигрыши бонуса.';
+  }
+}
+
+function bnBonusUI() {
+  const b = $('bnBonusBanner');
+  if (!b) return;
+  const active = bn.freeLeft > 0;
+  b.classList.toggle('show', active);
+  if (active) {
+    const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+    set('bnBonusCount', String(bn.freeLeft));
+    set('bnBonusMult', 'x' + Math.max(1, bn.totalMult));
+  }
+}
+
+function bnSaveBonus() {
+  state.sbBonus = bn.freeLeft > 0 ? {
+    freeLeft: bn.freeLeft,
+    freeBet: bn.freeBet,
+    totalMult: bn.totalMult,
+    bonusWinTotal: bn.bonusWinTotal,
+    bombs: Object.assign({}, bn.bombs)
+  } : null;
+  save();
+}
+
+function bnStopAuto() {
+  bn.auto = false;
+  const auto = $('bnAutoBtn');
+  if (auto) {
+    auto.classList.remove('active');
+    auto.textContent = 'AUTO';
+  }
+}
+
+function updateBnPrices() {
+  const raw = parseInt($('bnBetBar').value, 10) || 100;
+  const mult = (state.gameSettings && state.gameSettings.sbBonusPriceMult) ? state.gameSettings.sbBonusPriceMult : 100;
+  const buy = $('bnBuyBtn');
+  if (buy) buy.textContent = 'КУПИТЬ БОНУС ×' + mult;
+  const hint = $('bnCostHint');
+  if (hint) hint.textContent = 'Бонус: 10 FREE SPINS за ' + fmt(raw * mult) + ' ₽';
+}
+
+async function bnSpin(isFree) {
+  if (bn.spinning) return;
+  const inputBet = parseInt($('bnBetBar').value, 10);
+  if (!isFree) {
+    if (!inputBet || inputBet < 1) { showToast('Введите ставку', 'error'); return; }
+    if (inputBet > state.balance) {
+      showToast('Недостаточно средств', 'error');
+      bnStopAuto();
+      return;
+    }
+  }
+  const bet = isFree ? (bn.freeBet || inputBet || 100) : inputBet;
+
+  bn.spinning = true;
+  const releaseScrollGuard = gameScrollGuard();
+  const mainBtn = $('bnMainBtn');
+  if (mainBtn) { mainBtn.textContent = 'СПИН'; mainBtn.disabled = true; }
+
+  if (!isFree) { state.balance -= bet; save(); }
+  state.stats.sbSpins = (state.stats.sbSpins || 0) + 1;
+  addXp(isFree ? 2 : 5, isFree ? 'sb-free-spin' : 'sb-spin');
+
+  $('bnWin').textContent = '';
+  bnBottom(0, bet, isFree ? Math.max(1, bn.totalMult) : 1, 0);
+  bnBonusUI();
+  $('bnStatus').textContent = isFree
+    ? 'FREE SPINS · множитель x' + Math.max(1, bn.totalMult)
+    : 'Спин... ищи 6+ одинаковых конфет';
+
+  /* поле: обычные конфеты + (в бонусе) бомбы, оставшиеся с прошлого фриспина */
+  const baseChance = bnScatterChance();
+  const scatterChance = isFree ? baseChance * 1.6 : baseChance;
+  let grid = Array.from({ length: 30 }, () => bnRandomSym(scatterChance));
+  if (isFree) {
+    Object.keys(bn.bombs).forEach(k => {
+      const i = parseInt(k, 10);
+      if (i >= 0 && i < 30) grid[i] = { bomb: bn.bombs[i] };
+    });
+    /* новые бомбы падают только в FREE SPINS */
+    if (Math.random() < 0.45) {
+      const free = [];
+      for (let i = 0; i < 30; i++) if (!(grid[i] && typeof grid[i] === 'object')) free.push(i);
+      const n = Math.min(free.length, 1 + Math.floor(Math.random() * 2));
+      for (let k = 0; k < n; k++) {
+        const idx = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+        const v = BN_BOMB_VALUES[Math.floor(Math.random() * BN_BOMB_VALUES.length)];
+        grid[idx] = { bomb: v };
+        bn.bombs[idx] = v;
+        addXp(5, 'sb-bomb');
+      }
+    }
+  }
+  const spinMult = isFree ? Math.max(1, bnBombSum(grid)) : 1;
+  if (isFree) {
+    /* множитель виден в баннере сразу, как только бомбы упали на поле */
+    bn.totalMult = Math.max(bn.totalMult, spinMult);
+    bnBonusUI();
+  }
+
+  /* скаттеры */
+  const scatterCount = grid.filter(v => v === BN_SCATTER).length;
+  let scatterPay = 0;
+  if (!isFree) {
+    scatterPay = bet * (BN_SCATTER_PAY[scatterCount] || 0);
+    if (scatterCount >= 4) {
+      const add = BN_FS_BASE[Math.min(8, scatterCount)];
+      bn.freeLeft = Math.min(BN_MAX_FS, bn.freeLeft + add);
+      bn.freeBet = bet;
+      bn.totalMult = 0;
+      bn.bonusWinTotal = 0;
+      bn.bombs = {};
+      addXp(20, 'sb-scatter');
+      showToast(add + ' FREE SPINS! +20 XP', 'success');
+    }
+  } else if (scatterCount >= 3) {
+    const add = BN_FS_RETRIGGER[Math.min(8, scatterCount)];
+    bn.freeLeft = Math.min(BN_MAX_FS, bn.freeLeft + add);
+    addXp(20, 'sb-scatter');
+    showToast('+' + add + ' FREE SPINS! +20 XP', 'success');
+  }
+  bnBonusUI();
+
+  let payoutX = 0;
+  let tumbleCount = 0;
+
+  await bnRender(grid);
+  await sleep(bnDelay(450));
+
+  for (let step = 0; step < 10; step++) {
+    const counts = {};
+    grid.forEach(v => {
+      if (typeof v === 'string' && v !== BN_SCATTER) counts[v] = (counts[v] || 0) + 1;
+    });
+    const winSyms = BN_SYMBOLS.filter(s => (counts[s.id] || 0) >= BN_COUNT_STEPS[0]);
+    if (!winSyms.length) break;
+    tumbleCount++;
+
+    await bnRender(grid, winSyms.map(s => s.id));
+    bnBottom(bet * payoutX * spinMult, bet, spinMult, tumbleCount);
+    await sleep(bnDelay(380));
+
+    winSyms.forEach(s => {
+      const c = counts[s.id];
+      let stepIdx = BN_COUNT_STEPS.findIndex(th => c >= th);
+      if (stepIdx < 0) stepIdx = BN_COUNT_STEPS.length - 1;
+      payoutX += s.pay[stepIdx];
+    });
+    addXp(10, 'sb-tumble');
+    Sfx.win(false);
+    bnBottom(bet * payoutX * spinMult, bet, spinMult, tumbleCount);
+
+    const winSet = new Set(winSyms.map(s => s.id));
+    bn.cells.forEach((cell, i) => {
+      if (winSet.has(grid[i])) cell.firstElementChild.classList.add('clearing');
+    });
+    await sleep(bnDelay(260));
+
+    grid = bnTumble(grid, winSet, scatterChance);
+    await bnRender(grid);
+    await sleep(bnDelay(380));
+  }
+
+  const finalWin = Math.round(bet * payoutX * spinMult) + scatterPay;
+
+  if (finalWin > 0) {
+    if (isFree) bn.bonusWinTotal += finalWin; else state.balance += finalWin;
+    state.stats.sbWins = (state.stats.sbWins || 0) + 1;
+    addXp(spinMult >= 10 ? 20 : 10, 'sb-win');
+    const big = spinMult >= 10 || finalWin >= bet * 30;
+    Sfx.win(big);
+    if (big) launchConfetti(100);
+    $('bnWin').innerHTML = 'Выигрыш: <b>+' + fmt(finalWin) + ' ₽</b>' +
+      (spinMult > 1 ? '<span class="bn-mult-total">Бомбы x' + spinMult + '</span>' : '');
+    $('bnStatus').textContent = isFree ? 'FREE SPINS продолжаются!' :
+      (spinMult > 1 ? 'Бомбы-множители умножили выигрыш!' : 'Совпадение найдено!');
+    bnBottom(finalWin, bet, spinMult, tumbleCount);
+    showToast(isFree ? 'FREE SPINS: +' + fmt(finalWin) + ' ₽' : 'Sweet Bonanza: +' + fmt(finalWin) + ' ₽', 'success');
+  } else {
+    Sfx.lose();
+    $('bnStatus').textContent = isFree ? 'FREE SPINS: мимо' : 'Мимо. Крути ещё!';
+    $('bnWin').textContent = '';
+    bnBottom(0, bet, spinMult, tumbleCount);
+  }
+
+  if (isFree) {
+    bn.totalMult = Math.max(bn.totalMult, spinMult);
+    bn.freeLeft = Math.max(0, bn.freeLeft - 1);
+    bnSaveBonus();
+  } else {
+    save();
+  }
+
+  bn.spinning = false;
+  releaseScrollGuard();
+  bnBonusUI();
+
+  const endBtn = $('bnMainBtn');
+  if (endBtn) { endBtn.disabled = false; endBtn.textContent = 'СТАРТ'; }
+
+  if (isFree && bn.freeLeft > 0) {
+    bnBottom(finalWin > 0 ? finalWin : 0, bet, Math.max(1, bn.totalMult), tumbleCount);
+    setTimeout(() => bnSpin(true), bnDelay(900));
+    return;
+  }
+
+  if (isFree) {
+    /* бонус завершён — выигрыш зачисляется на баланс */
+    if (bn.bonusWinTotal > 0) {
+      state.balance += bn.bonusWinTotal;
+      showToast('Бонусная игра завершена · общий выигрыш +' + fmt(bn.bonusWinTotal) + ' ₽', 'success');
+      bn.bonusWinTotal = 0;
+    }
+    bn.freeBet = 0;
+    bn.totalMult = 0;
+    bn.bombs = {};
+    bnSaveBonus();
+    bnBonusUI();
+    bnBottom(finalWin > 0 ? finalWin : 0, bet, 1, tumbleCount);
+  } else if (bn.freeLeft > 0) {
+    /* спин запустил бонус — стартуем фриспины */
+    bnSaveBonus();
+    bnBonusUI();
+    setTimeout(() => bnSpin(true), bnDelay(900));
+    return;
+  }
+
+  if (bn.auto) setTimeout(() => bnSpin(false), bnDelay(700));
+}
+
+function buyBnBonus() {
+  if (bn.spinning || bn.freeLeft > 0) return;
+  const raw = parseInt($('bnBetBar').value, 10);
+  if (!raw || raw < 1) { showToast('Введите ставку', 'error'); return; }
+  const mult = (state.gameSettings && state.gameSettings.sbBonusPriceMult) ? state.gameSettings.sbBonusPriceMult : 100;
+  const price = raw * mult;
+  if (price > state.balance) {
+    showToast('Недостаточно средств (нужно ' + fmt(price) + ' ₽)', 'error');
+    return;
+  }
+  Sfx.click();
+  addXp(20, 'sb-buy');
+  state.balance -= price;
+  state.stats.sbBonus = (state.stats.sbBonus || 0) + 1;
+  bn.freeLeft = Math.min(BN_MAX_FS, 10);
+  bn.freeBet = raw;
+  bn.totalMult = 0;
+  bn.bonusWinTotal = 0;
+  bn.bombs = {};
+  save();
+  bnSaveBonus();
+  showToast('Бонус куплен за ' + fmt(price) + ' ₽: 10 FREE SPINS!', 'success');
+  bnBonusUI();
+  setTimeout(() => bnSpin(true), bnDelay(700));
+}
+
+function initBonanza() {
+  if (!$('bnGrid') || bn.inited) return;
+  bn.inited = true;
+  renderBnPaytable();
+  bnRender(Array.from({ length: 30 }, () => bnRandomSym(bnScatterChance())));
+  bnBottom(0, parseInt($('bnBetBar').value, 10) || 100, 1, 0);
+
+  /* незавершённый бонус восстанавливается после перезагрузки */
+  const sb = normalizeSbBonus(state.sbBonus);
+  if (sb) {
+    bn.freeLeft = sb.freeLeft;
+    bn.freeBet = sb.freeBet;
+    bn.totalMult = sb.totalMult;
+    bn.bonusWinTotal = sb.bonusWinTotal;
+    bn.bombs = sb.bombs || {};
+    bnBonusUI();
+    bnBottom(0, sb.freeBet, Math.max(1, sb.totalMult), 0);
+    $('bnStatus').textContent = 'FREE SPINS продолжаются: осталось ' + sb.freeLeft + ' спинов';
+  }
+
+  const mainBtn = $('bnMainBtn');
+  if (mainBtn) mainBtn.addEventListener('click', () => {
+    if (bn.spinning) return;
+    bnSpin(bn.freeLeft > 0);
+  });
+  if (mainBtn) mainBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (bn.spinning) return;
+    bnSpin(bn.freeLeft > 0);
+  }, { passive: false });
+  const buy = $('bnBuyBtn');
+  if (buy) buy.addEventListener('click', buyBnBonus);
+  const auto = $('bnAutoBtn');
+  if (auto) auto.addEventListener('click', () => {
+    bn.auto = !bn.auto;
+    auto.classList.toggle('active');
+    auto.textContent = bn.auto ? 'СТОП AUTO' : 'AUTO';
+  });  const betBar = $('bnBetBar');
+  if (betBar) betBar.addEventListener('input', () => {
+    const v = betBar.value.replace(/\D/g, '').slice(0, 7);
+    if (v) betBar.value = v;
+    updateBnPrices();
+  });
+  updateBnPrices();
 }
 
 /* ------------------------------- КРАШ ------------------------------- */
@@ -3404,6 +4012,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initContract();
   initMines();
   initOlympus();
+  initBonanza();
   initCrash();
   initAuth();
   blockZoom();
