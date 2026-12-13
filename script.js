@@ -187,6 +187,11 @@ const CONFIG = {
   ],
   news: [
     {
+      date: '13.12.2026', version: '3.1', tag: 'Фича',
+      title: 'Hot Coins — слот с HOLD & WIN',
+      text: 'Новая вкладка «Hot Coins» — классический слот на 3 барабана и 8 линий с настоящими 3D-иконками (вишня, лимон, апельсин, слива, виноград, арбуз, BAR, колокол, 77, WILD-звезда и золотая монета). Считаются выигрыши слева направо, WILD заменяет любой символ. На поле падают раскалённые HOT COIN — собрав 3+ монеты, запускается раунд HOLD & WIN на 5 респинов: монеты закрепляются, новая сбрасывает счётчик, коллектор забирает всё накопленное, а джекпоты MINI ×100, MAJOR ×250 и GRAND ×500 меняют раунд. Работают покупка бонуса, AUTO, начисление XP, статистика в «Аккаунте» и сохранение активного раунда при перезагрузке.'
+    },
+    {
       date: '13.12.2026', version: '3.0', tag: 'Фича',
       title: 'Sweet Bonanza и мобильный Олимп',
       text: 'Новая вкладка «Sweet Bonanza» — слот по механике оригинала Pragmatic Play: поле 6×5 без линий, выплаты за 8/10/12+ одинаковых предметов в любом месте, каскады (tumble), леденец-скаттер на 10 FREE SPINS и бомбы-множители x2–x100, которые остаются на поле до конца бонуса. Символы — настоящие 3D-иконки оригинала (банан, виноград, арбуз, слива, яблоко, три вида желе, сердце, леденец и радужная бомба). Работают покупка бонуса, ANTE ×1.25, AUTO, начисление XP и сохранение активного бонуса при перезагрузке. В «Вратах Олимпа» на телефоне кнопки управления подняты прямо под слот, убран лишний «×1.00», таблица выплат стала горизонтальной лентой, а вкладки — компактнее.'
@@ -277,9 +282,10 @@ function defaultState() {
     xp: 0,
     level: 1,
     inventory: [],           // {uid, skinId, at}
-    stats: { opens: 0, spins: 0, wins: 0, totalWon: 0, bestDrop: null, caseWon: 0, contracts: 0, contractWins: 0, sbSpins: 0, sbWins: 0, sbBonus: 0 },
+    stats: { opens: 0, spins: 0, wins: 0, totalWon: 0, bestDrop: null, caseWon: 0, contracts: 0, contractWins: 0, sbSpins: 0, sbWins: 0, sbBonus: 0, hcSpins: 0, hcWins: 0, hcBonus: 0 },
     contracts: { active: null, history: [] },  // режим «Контракт»
     sbBonus: null,                           // активный бонус Sweet Bonanza
+    hcBonus: null,                           // активный раунд HOLD & WIN (Hot Coins)
     sound: true,
     overrides: { cases: {} }, // {caseId: {skinId: chance}}
     gameSettings: {
@@ -287,6 +293,8 @@ function defaultState() {
       olBonusPriceMult: 100,       // цена покупки бонуса Олимпа (х от ставки)
       sbBonusPriceMult: 100,       // цена покупки бонуса Sweet Bonanza (х от ставки)
       sbScatterChance: 2.2,        // шанс леденца-скаттера в ячейке Sweet Bonanza, %
+      hcBonusPriceMult: 100,       // цена покупки бонуса Hot Coins (х от ставки)
+      hcCoinChance: 6,             // шанс HOT COIN в ячейке Hot Coins, %
       olScatterChance: 4.5,        // шанс скэттера Зевса в обычном спине, %
       caseWinChance: 40            // шанс (%) что редкий+ дроп выпадет из кейса
     }
@@ -346,6 +354,26 @@ function normalizeSbBonus(b) {
   };
 }
 
+/* приведение активного раунда HOLD & WIN (Hot Coins) к корректному виду */
+function normalizeHcBonus(b) {
+  if (!b || typeof b !== 'object') return null;
+  const respins = Math.max(0, Math.min(100, parseInt(b.respins, 10) || 0));
+  const coins = {};
+  if (b.coins && typeof b.coins === 'object') {
+    Object.keys(b.coins).forEach(k => {
+      const i = parseInt(k, 10);
+      const v = parseInt(b.coins[k], 10);
+      if (i >= 0 && i < 9 && v > 0) coins[i] = Math.min(1000, v);
+    });
+  }
+  if (!respins && !Object.keys(coins).length) return null;
+  return {
+    respins,
+    bet: Math.max(1, parseInt(b.bet, 10) || 100),
+    coins
+  };
+}
+
 function loadDb() {
   try {
     const raw = localStorage.getItem(USERS_KEY);
@@ -402,6 +430,7 @@ function stateFromUser(u) {
     stats: Object.assign(defaultState().stats, u.stats || {}),
     contracts: normalizeContracts(u.contracts),
     sbBonus: normalizeSbBonus(u.sbBonus),
+    hcBonus: normalizeHcBonus(u.hcBonus),
     sound: u.sound !== false,
     overrides: Object.assign({ cases: {} }, u.overrides || {}),
     gameSettings: Object.assign({}, def.gameSettings, u.gameSettings || {})
@@ -417,6 +446,7 @@ function save() {
     currentUser.stats = state.stats;
     currentUser.contracts = state.contracts;
     currentUser.sbBonus = state.sbBonus;
+    currentUser.hcBonus = state.hcBonus;
     currentUser.sound = state.sound;
     currentUser.overrides = state.overrides;
     currentUser.gameSettings = state.gameSettings;
@@ -439,6 +469,7 @@ function load() {
       pendingState.stats = Object.assign(defaultState().stats, d.stats || {});
       pendingState.contracts = normalizeContracts(d.contracts);
       pendingState.sbBonus = normalizeSbBonus(d.sbBonus);
+      pendingState.hcBonus = normalizeHcBonus(d.hcBonus);
       pendingState.overrides = Object.assign({ cases: {} }, d.overrides || {});
       pendingState.gameSettings = Object.assign({}, def.gameSettings, d.gameSettings || {});
       if (d.version !== STATE_VERSION && Array.isArray(d.users)) {
@@ -491,6 +522,7 @@ async function doRegister() {
     inventory: src.inventory, stats: src.stats,
     contracts: normalizeContracts(src.contracts),
     sbBonus: normalizeSbBonus(src.sbBonus),
+    hcBonus: normalizeHcBonus(src.hcBonus),
     sound: src.sound, overrides: src.overrides
   };
   db.users.push(u);
@@ -583,8 +615,12 @@ function renderAccount() {
   if (slotsLine) {
     const sbSpins = s.sbSpins || 0;
     const sbWins = s.sbWins || 0;
+    const hcSpins = s.hcSpins || 0;
+    const hcWins = s.hcWins || 0;
     slotsLine.innerHTML = 'Sweet Bonanza: спинов <b>' + sbSpins + '</b> · побед <b>' + sbWins + '</b> · ' +
-      'винрейт <b>' + (sbSpins ? Math.round(sbWins / sbSpins * 100) : 0) + '%</b> · бонусов <b>' + (s.sbBonus || 0) + '</b>';
+      'винрейт <b>' + (sbSpins ? Math.round(sbWins / sbSpins * 100) : 0) + '%</b> · бонусов <b>' + (s.sbBonus || 0) + '</b><br>' +
+      'Hot Coins: спинов <b>' + hcSpins + '</b> · побед <b>' + hcWins + '</b> · ' +
+      'винрейт <b>' + (hcSpins ? Math.round(hcWins / hcSpins * 100) : 0) + '%</b> · HOLD & WIN <b>' + (s.hcBonus || 0) + '</b>';
   }
 
   $('accDbCount').textContent = db.users.length;
@@ -1832,6 +1868,8 @@ function renderAdminSettings() {
   $('olBonusPriceMult').value = gs.olBonusPriceMult || 100;
   $('sbBonusPriceMult').value = gs.sbBonusPriceMult || 100;
   $('sbScatterChance').value = (gs.sbScatterChance || 2.2).toFixed(1);
+  $('hcBonusPriceMult').value = gs.hcBonusPriceMult || 100;
+  $('hcCoinChance').value = (gs.hcCoinChance === undefined ? 6 : gs.hcCoinChance).toFixed(1);
   $('rouletteSpeed').value = Math.round((gs.rouletteDuration || 8000) / 1000);
   $('olScatterChance').value = (gs.olScatterChance || 4.5).toFixed(1);
   $('caseWinChance').value = gs.caseWinChance || 40;
@@ -1864,6 +1902,24 @@ function initAdminSettings() {
     save(); saveDb();
     renderAdminSettings();
     showToast('Шанс леденца Sweet Bonanza сохранён: ' + v + '%', 'success');
+  });
+  $('admSetHcBonusPrice').addEventListener('click', () => {
+    const v = parseInt($('hcBonusPriceMult').value, 10);
+    if (!v || v < 10) { showToast('Введите корректный множитель', 'error'); return; }
+    state.gameSettings = state.gameSettings || {};
+    state.gameSettings.hcBonusPriceMult = v;
+    save(); saveDb();
+    renderAdminSettings();
+    showToast('Цена бонуса Hot Coins сохранена', 'success');
+  });
+  $('admSetHcCoinChance').addEventListener('click', () => {
+    const v = parseFloat($('hcCoinChance').value);
+    if (isNaN(v) || v < 0 || v > 30) { showToast('Введите процент 0–30', 'error'); return; }
+    state.gameSettings = state.gameSettings || {};
+    state.gameSettings.hcCoinChance = v;
+    save(); saveDb();
+    renderAdminSettings();
+    showToast('Шанс монеты Hot Coins сохранён: ' + v + '%', 'success');
   });
   $('admSetRouletteSpeed').addEventListener('click', () => {
     const v = parseInt($('rouletteSpeed').value, 10);
@@ -3823,6 +3879,643 @@ function initBonanza() {
   updateBnPrices();
 }
 
+/* ========================= HOT COINS (HOLD & WIN) ======================= */
+/* Классические 3 барабана × 3 ряда, 8 линий, выплаты слева направо.
+   Механика и выплаты — по мотивам игры Hot Coins / Elite Coin (Hold & Win):
+     • WILD (золотая монета со звездой) заменяет любой обычный символ;
+     • HOT COIN (монета) не участвует в линиях, 3+ монеты запускают HOLD & WIN;
+     • COLLECTOR забирает все закреплённые монеты и завершает раунд;
+     • джекпоты MINI ×100 / MAJOR ×250 / GRAND ×500 выпадают в бонусе. */
+const HC_SYMBOLS = [
+  { id: 'wild',       ru: 'WILD (звезда)', pay: 80,   w: 2,  color: '#ffcc00', img: 'img/hotcoins/wild.png' },
+  { id: 'seven',      ru: 'Семёрка 77',    pay: 40,   w: 3,  color: '#ff4d4d', img: 'img/hotcoins/seven.png' },
+  { id: 'bell',       ru: 'Колокол',       pay: 24,   w: 6,  color: '#ffd76a', img: 'img/hotcoins/bell.png' },
+  { id: 'bar',        ru: 'BAR',           pay: 16,   w: 8,  color: '#c9d1d9', img: 'img/hotcoins/bar.png' },
+  { id: 'watermelon', ru: 'Арбуз',         pay: 8,    w: 10, color: '#22c55e', img: 'img/hotcoins/watermelon.png' },
+  { id: 'grapes',     ru: 'Виноград',      pay: 6,    w: 12, color: '#a855f7', img: 'img/hotcoins/grapes.png' },
+  { id: 'plum',       ru: 'Слива',         pay: 4,    w: 14, color: '#e879f9', img: 'img/hotcoins/plum.png' },
+  { id: 'orange',     ru: 'Апельсин',      pay: 3.5,  w: 16, color: '#fb923c', img: 'img/hotcoins/orange.png' },
+  { id: 'lemon',      ru: 'Лимон',         pay: 2.5,  w: 18, color: '#fde047', img: 'img/hotcoins/lemon.png' },
+  { id: 'cherry',     ru: 'Вишня',         pay: 1.5,  w: 21, color: '#ef4444', img: 'img/hotcoins/cherry.png' }
+];
+const HC_WEIGHT_SUM = HC_SYMBOLS.reduce((a, s) => a + s.w, 0);
+/* значения монет — множитель ставки */
+const HC_COIN_VALUES = [1, 1, 2, 2, 2, 3, 3, 3, 5, 5, 5, 10];
+/* джекпоты, которые могут выпасть во время HOLD & WIN */
+const HC_JACKPOTS = [
+  { label: 'MINI',  mult: 100, img: 'img/hotcoins/coin-hot.png' },
+  { label: 'MAJOR', mult: 250, img: 'img/hotcoins/coin-jackpot.png' },
+  { label: 'GRAND', mult: 500, img: 'img/hotcoins/coin-jackpot.png' }
+];
+const HC_RESPINS = 5;          /* респинов в раунде HOLD & WIN */
+const HC_BONUS_COINS = 3;      /* сколько монет нужно для запуска бонуса */
+const HC_COIN_CHANCE_BONUS = 8; /* шанс монеты в ячейке во время бонуса, % */
+const HC_JACKPOT_CHANCE = 0.3; /* шанс джекпота среди монет бонуса, % */
+const HC_COLLECTOR_CHANCE = 7; /* шанс коллектора на свободной ячейке, % */
+/* 8 линий: 3 горизонтальные, 3 вертикальные и 2 диагональные (слева направо) */
+const HC_LINES = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [6, 4, 2]
+];
+
+let hc = {
+  inited: false, spinning: false, auto: false, cells: [],
+  respins: 0, bet: 0, coins: {}, shownWin: 0, lastJack: null
+};
+const HC_SPEED = 1.5;
+const hcDelay = ms => Math.round(ms * HC_SPEED);
+
+/* запасная картинка, если PNG не загрузился */
+window.hcImgFail = function (el) {
+  el.onerror = null;
+  el.src = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+    '<circle cx="16" cy="16" r="13.5" fill="#f5c542" stroke="#8a5a00" stroke-width="2"/>' +
+    '<circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff3b0" stroke-width="1.4"/>' +
+    '<path d="M16 8 l2.6 5.6 6.4 .6 -4.8 4.2 1.4 6.2 -5.6 -3.3 -5.6 3.3 1.4 -6.2 -4.8 -4.2 6.4 -.6z" fill="#b3121a"/>' +
+    '</svg>');
+};
+
+function hcCoinChance() {
+  const gs = state.gameSettings || {};
+  const v = parseFloat(gs.hcCoinChance);
+  if (isNaN(v)) return 0.06;
+  return Math.max(0, Math.min(0.3, v / 100));
+}
+function hcBonusPriceMult() {
+  const gs = state.gameSettings || {};
+  const v = parseInt(gs.hcBonusPriceMult, 10);
+  return (!v || v < 10) ? 100 : v;
+}
+function hcPayText(v) { return (v % 1 === 0) ? String(v) : v.toFixed(1); }
+
+function hcRandomSymbol() {
+  let r = Math.random() * HC_WEIGHT_SUM;
+  for (let i = 0; i < HC_SYMBOLS.length; i++) {
+    r -= HC_SYMBOLS[i].w;
+    if (r <= 0) return HC_SYMBOLS[i].id;
+  }
+  return HC_SYMBOLS[HC_SYMBOLS.length - 1].id;
+}
+function hcRandomCoinValue() {
+  return HC_COIN_VALUES[Math.floor(Math.random() * HC_COIN_VALUES.length)];
+}
+
+/* обычный спин: символы + случайные HOT COIN */
+function hcMakeGrid() {
+  const grid = new Array(9);
+  const coinChance = hcCoinChance();
+  for (let i = 0; i < 9; i++) {
+    grid[i] = (Math.random() < coinChance)
+      ? { coin: hcRandomCoinValue() }
+      : hcRandomSymbol();
+  }
+  return grid;
+}
+
+/* респин в HOLD & WIN: закреплённые монеты остаются, остальное — новые */
+function hcMakeRespins(locked) {
+  const grid = new Array(9);
+  for (let i = 0; i < 9; i++) {
+    if (locked[i] !== undefined) { grid[i] = { coin: locked[i] }; continue; }
+    const r = Math.random();
+    if (r < HC_COIN_CHANCE_BONUS / 100) {
+      if (Math.random() < HC_JACKPOT_CHANCE / 100) {
+        const j = HC_JACKPOTS[Math.floor(Math.random() * HC_JACKPOTS.length)];
+        grid[i] = { coin: j.mult, jack: j.label };
+      } else {
+        grid[i] = { coin: hcRandomCoinValue() };
+      }
+    } else if (r < (HC_COIN_CHANCE_BONUS + HC_COLLECTOR_CHANCE) / 100 && (i % 3) === 1) {
+      /* коллектор выпадает только на среднем барабане — как в оригинале */
+      grid[i] = { collector: true };
+    } else {
+      grid[i] = hcRandomSymbol();
+    }
+  }
+  return grid;
+}
+
+/* поле, собранное из одних закреплённых монет (восстановление после перезагрузки) */
+function hcGridFromCoins(coins) {
+  const grid = new Array(9);
+  for (let i = 0; i < 9; i++) {
+    grid[i] = (coins[i] !== undefined) ? { coin: coins[i] } : hcRandomSymbol();
+  }
+  return grid;
+}
+
+/* выплата по линии: WILD заменяет любой символ, спецсимволы линию обрывают */
+function hcLineWin(cells) {
+  if (!cells.length || typeof cells[0] !== 'string') return null;
+  let base = null;
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i];
+    if (typeof c !== 'string') return null;
+    if (c !== 'wild') { base = c; break; }
+  }
+  if (!base) base = 'seven';            /* три WILD платят как семёрка */
+  let count = 0;
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i];
+    if (c === base || c === 'wild') count++; else break;
+  }
+  if (count < 3) return null;
+  const sym = HC_SYMBOLS.find(s => s.id === base);
+  if (!sym) return null;
+  return { id: base, mult: sym.pay, color: sym.color };
+}
+
+function hcEvalLines(grid) {
+  const wins = [];
+  let total = 0;
+  HC_LINES.forEach((line, li) => {
+    const w = hcLineWin(line.map(i => grid[i]));
+    if (w) { wins.push({ line: li, cells: line, id: w.id, mult: w.mult, color: w.color }); total += w.mult; }
+  });
+  return { wins, total };
+}
+
+/* ячейки создаются один раз — иначе анимация начинается заново */
+function hcBuildCells() {
+  const g = $('hcGrid');
+  if (!g || hc.cells.length) return;
+  g.innerHTML = '';
+  hc.cells = [];
+  for (let i = 0; i < 9; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'hc-cell';
+    cell.innerHTML = '<div class="hc-sym"></div>';
+    g.appendChild(cell);
+    hc.cells.push(cell);
+  }
+}
+
+function hcSymHtml(v) {
+  if (v && typeof v === 'object') {
+    if (v.collector) {
+      return '<span class="hc-collector"><img src="img/hotcoins/collector.png" alt="Коллектор" onerror="hcImgFail(this)"></span>';
+    }
+    const jp = v.jack ? HC_JACKPOTS.find(j => j.label === v.jack) : null;
+    const src = jp ? jp.img : 'img/hotcoins/coin-hot.png';
+    return '<span class="hc-coin' + (jp ? ' jackpot' : '') + '">' +
+      '<img src="' + src + '" alt="Монета" onerror="hcImgFail(this)">' +
+      '<b>x' + v.coin + '</b>' +
+      (jp ? '<i>' + jp.label + '</i>' : '') + '</span>';
+  }
+  const s = HC_SYMBOLS.find(x => x.id === v);
+  return '<img src="' + (s ? s.img : 'img/hotcoins/coin.png') + '" alt="' +
+    escapeHtml(s ? s.ru : 'Монета') + '" onerror="hcImgFail(this)">';
+}
+
+function hcRender(grid, wins) {
+  const g = $('hcGrid');
+  if (!g) return;
+  hcBuildCells();
+
+  const winSet = {};
+  (wins || []).forEach(w => w.cells.forEach(i => { winSet[i] = true; }));
+
+  grid.forEach((v, i) => {
+    const cell = hc.cells[i];
+    const sym = cell.firstElementChild;
+    const key = (v && typeof v === 'object')
+      ? (v.collector ? '$collector' : '$coin' + v.coin + (v.jack || ''))
+      : String(v);
+    if (cell.dataset.sym !== key) {
+      cell.dataset.sym = key;
+      sym.innerHTML = hcSymHtml(v);
+      sym.className = 'hc-sym' + (v && typeof v === 'object' ? (v.collector ? ' collector' : ' coin') : '');
+      sym.classList.add('dropping');
+      requestAnimationFrame(() => requestAnimationFrame(() => sym.classList.remove('dropping')));
+    }
+    cell.classList.toggle('win', !!winSet[i]);
+  });
+
+  /* подсветка выигрышных линий */
+  const overlay = $('hcLines');
+  if (!overlay) return;
+  if (!wins || !wins.length) { overlay.innerHTML = ''; return; }
+  let lines = '';
+  wins.forEach(w => {
+    const pts = w.cells.map(i => {
+      const x = ((i % 3) + 0.5) / 3 * 100, y = (Math.floor(i / 3) + 0.5) / 3 * 100;
+      return x.toFixed(2) + ',' + y.toFixed(2);
+    });
+    lines += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + w.color +
+      '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>';
+    w.cells.forEach(i => {
+      const x = ((i % 3) + 0.5) / 3 * 100, y = (Math.floor(i / 3) + 0.5) / 3 * 100;
+      lines += '<circle cx="' + x + '" cy="' + y + '" r="2.2" fill="#fff3b0" opacity=".95"/>';
+    });
+  });
+  overlay.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + lines + '</svg>';
+}
+
+/* плавный счётчик выигрыша */
+let hcWinAnim = null;
+function hcBottom(win, bet, lines, coins) {
+  const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+  const el = $('hcBottomWin');
+  if (el) {
+    const target = Math.round(win || 0);
+    const from = hc.shownWin || 0;
+    if (hcWinAnim) cancelAnimationFrame(hcWinAnim);
+    if (Math.abs(target - from) < 2) {
+      hc.shownWin = target;
+      el.textContent = fmt(target) + ' ₽';
+    } else {
+      const t0 = performance.now();
+      const dur = 450;
+      const step = (now) => {
+        const k = Math.min((now - t0) / dur, 1);
+        const e = 1 - Math.pow(1 - k, 3);
+        const v = Math.round(from + (target - from) * e);
+        hc.shownWin = v;
+        el.textContent = fmt(v) + ' ₽';
+        if (k < 1) hcWinAnim = requestAnimationFrame(step);
+      };
+      hcWinAnim = requestAnimationFrame(step);
+    }
+  }
+  set('hcBottomBet', fmt(bet || 0) + ' ₽');
+  set('hcBottomLines', String(lines || 0));
+  set('hcBottomCoins', String(coins || 0));
+  set('hcBottomRespins', hc.respins > 0 ? String(hc.respins) : '—');
+}
+
+function renderHcPaytable() {
+  const box = $('hcPaytable');
+  if (box) {
+    box.innerHTML = HC_SYMBOLS.map(s =>
+      '<div class="hc-pay-row"><img src="' + s.img + '" alt="" onerror="this.style.display=\'none\'">' +
+      escapeHtml(s.ru) + ' — 3: <b>' + hcPayText(s.pay) + 'x</b></div>'
+    ).join('');
+  }
+  const note = $('hcPayNote');
+  if (note) {
+    note.textContent = 'HOT COIN: монеты ×1…×10 не участвуют в линиях — 3+ монеты запускают HOLD & WIN (' +
+      HC_RESPINS + ' респинов, новая монета сбрасывает счётчик). COLLECTOR забирает все закреплённые монеты. ' +
+      'Джекпоты: MINI ×100, MAJOR ×250, GRAND ×500.';
+  }
+}
+
+/* сумма закреплённых монет (во множителях ставки) */
+function hcCoinSum() {
+  return Object.keys(hc.coins).reduce((a, k) => a + (hc.coins[k] || 0), 0);
+}
+
+function hcBonusUI() {
+  const b = $('hcBonusBanner');
+  if (!b) return;
+  const active = hc.respins > 0;
+  b.classList.toggle('show', active);
+  if (active) {
+    const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+    set('hcBonusCount', String(hc.respins));
+    set('hcBonusTotal', fmt(hcCoinSum() * (hc.bet || 100)) + ' ₽');
+  }
+}
+
+function hcSaveBonus() {
+  state.hcBonus = hc.respins > 0 ? {
+    respins: hc.respins,
+    bet: hc.bet || 100,
+    coins: Object.assign({}, hc.coins)
+  } : null;
+  save();
+}
+
+function hcStopAuto() {
+  hc.auto = false;
+  const auto = $('hcAutoBtn');
+  if (auto) {
+    auto.classList.remove('active');
+    auto.textContent = 'AUTO';
+  }
+}
+
+/* состояние главной кнопки: СТАРТ / РЕСПИН / заблокирована на время спина */
+function hcButtonState() {
+  const mainBtn = $('hcMainBtn');
+  if (!mainBtn) return;
+  if (hc.spinning) { mainBtn.disabled = true; return; }
+  mainBtn.disabled = false;
+  mainBtn.textContent = hc.respins > 0 ? 'РЕСПИН' : 'СТАРТ';
+}
+
+function updateHcPrices() {
+  const raw = parseInt($('hcBetBar').value, 10) || 100;
+  const mult = hcBonusPriceMult();
+  const buy = $('hcBuyBtn');
+  const busy = hc.spinning || hc.respins > 0;
+  if (buy) {
+    buy.textContent = 'КУПИТЬ БОНУС ×' + mult;
+    buy.disabled = busy;
+  }
+  const betInput = $('hcBetBar');
+  if (betInput) betInput.disabled = hc.respins > 0;
+  const hint = $('hcCostHint');
+  if (hint) {
+    hint.textContent = hc.respins > 0
+      ? 'HOLD & WIN идёт · ставка зафиксирована'
+      : 'HOLD & WIN за ' + fmt(raw * mult) + ' ₽ · ' + HC_RESPINS + ' респинов';
+  }
+}
+
+/* завершение раунда HOLD & WIN: все закреплённые монеты превращаются в выигрыш */
+function hcEndRound(reason) {
+  const bet = hc.bet || 100;
+  const sum = hcCoinSum();
+  const win = sum * bet;
+  const coinCount = Object.keys(hc.coins).length;
+
+  if (win > 0) {
+    state.balance += win;
+    state.stats.hcWins = (state.stats.hcWins || 0) + 1;
+    addXp(10, 'hc-win');
+    const big = win >= bet * 30;
+    Sfx.win(big);
+    if (big) launchConfetti(120);
+    $('hcWin').innerHTML = 'Выигрыш: <b>+' + fmt(win) + ' ₽</b>' +
+      (coinCount ? '<span class="hc-coin-total">' + coinCount + ' монет</span>' : '');
+    $('hcStatus').textContent = reason || 'HOLD & WIN завершён!';
+    showToast('HOLD & WIN: +' + fmt(win) + ' ₽', 'success');
+  } else {
+    Sfx.lose();
+    $('hcStatus').textContent = reason || 'HOLD & WIN завершён';
+  }
+
+  hc.respins = 0;
+  hc.coins = {};
+  hc.bet = 0;
+  hcSaveBonus();
+  hcBonusUI();
+  hcBottom(win, bet, 0, coinCount);
+  save();
+}
+
+/* запуск раунда HOLD & WIN с закреплёнными монетами */
+function hcStartBonus(coins, bet) {
+  hc.coins = coins;
+  hc.bet = bet;
+  hc.respins = HC_RESPINS;
+  state.stats.hcBonus = (state.stats.hcBonus || 0) + 1;
+  hcSaveBonus();
+  hcBonusUI();
+  hcBottom(hcCoinSum() * bet, bet, 0, Object.keys(coins).length);
+  updateHcPrices();
+}
+
+async function hcSpin() {
+  if (hc.spinning) return;
+  if (hc.respins > 0) { await hcBonusSpin(); return; }
+
+  const inputBet = parseInt($('hcBetBar').value, 10);
+  if (!inputBet || inputBet < 1) { showToast('Введите ставку', 'error'); return; }
+  if (inputBet > state.balance) {
+    showToast('Недостаточно средств', 'error');
+    hcStopAuto();
+    return;
+  }
+
+  hc.spinning = true;
+  const releaseScrollGuard = gameScrollGuard();
+  const mainBtn = $('hcMainBtn');
+  if (mainBtn) { mainBtn.textContent = 'СПИН'; mainBtn.disabled = true; }
+
+  state.balance -= inputBet;
+  state.stats.hcSpins = (state.stats.hcSpins || 0) + 1;
+  addXp(5, 'hc-spin');
+  save();
+
+  $('hcWin').textContent = '';
+  hcBottom(0, inputBet, 0, 0);
+  $('hcStatus').textContent = 'Спин... ищи 3 одинаковых символа';
+
+  const grid = hcMakeGrid();
+  await hcRender(grid);
+  await sleep(hcDelay(520));
+
+  const res = hcEvalLines(grid);
+  const coinIdx = [];
+  grid.forEach((v, i) => { if (v && typeof v === 'object' && v.coin) coinIdx.push(i); });
+
+  let win = res.total * inputBet;
+
+  if (res.wins.length) {
+    await hcRender(grid, res.wins);
+    hcBottom(win, inputBet, res.wins.length, coinIdx.length);
+    await sleep(hcDelay(650));
+  }
+
+  if (win > 0) {
+    state.balance += win;
+    state.stats.hcWins = (state.stats.hcWins || 0) + 1;
+    addXp(10, 'hc-win');
+    const big = win >= inputBet * 20;
+    Sfx.win(big);
+    if (big) launchConfetti(90);
+    $('hcWin').innerHTML = 'Выигрыш: <b>+' + fmt(win) + ' ₽</b>';
+    $('hcStatus').textContent = res.wins.length > 1
+      ? 'Совпадений: ' + res.wins.length + ' линии!'
+      : 'Совпадение найдено!';
+    showToast('Hot Coins: +' + fmt(win) + ' ₽', 'success');
+  } else {
+    Sfx.lose();
+    $('hcStatus').textContent = coinIdx.length
+      ? 'Монет: ' + coinIdx.length + ' — нужно ' + HC_BONUS_COINS + ' для HOLD & WIN'
+      : 'Мимо. Крути ещё!';
+    $('hcWin').textContent = '';
+  }
+  hcBottom(win, inputBet, res.wins.length, coinIdx.length);
+  save();
+
+  if (coinIdx.length >= HC_BONUS_COINS) {
+    const coins = {};
+    coinIdx.forEach(i => { coins[i] = grid[i].coin; });
+    addXp(20, 'hc-trigger');
+    showToast('HOLD & WIN! ' + coinIdx.length + ' монет · ' + HC_RESPINS + ' респинов', 'success');
+    hcStartBonus(coins, inputBet);
+    hc.spinning = false;
+    releaseScrollGuard();
+    updateHcPrices();
+    hcButtonState();
+    await sleep(hcDelay(800));
+    hcBonusSpin();
+    return;
+  }
+
+  hc.spinning = false;
+  releaseScrollGuard();
+  updateHcPrices();
+  hcButtonState();
+  if (hc.auto) setTimeout(() => hcSpin(), hcDelay(700));
+}
+
+/* респин в раунде HOLD & WIN */
+async function hcBonusSpin() {
+  if (hc.spinning) return;
+  if (hc.respins <= 0) return;
+
+  hc.spinning = true;
+  const releaseScrollGuard = gameScrollGuard();
+  const mainBtn = $('hcMainBtn');
+  if (mainBtn) { mainBtn.textContent = 'РЕСПИН'; mainBtn.disabled = true; }
+
+  const bet = hc.bet || 100;
+  addXp(2, 'hc-respin');
+  $('hcStatus').textContent = 'HOLD & WIN · осталось респинов: ' + hc.respins;
+  hcBonusUI();
+
+  const locked = Object.assign({}, hc.coins);
+  const grid = hcMakeRespins(locked);
+  await hcRender(grid);
+  await sleep(hcDelay(600));
+
+  let newCoins = 0;
+  let collector = false;
+  let jack = null;
+  grid.forEach((v, i) => {
+    if (!v || typeof v !== 'object') return;
+    if (locked[i] !== undefined) return;
+    if (v.coin) {
+      hc.coins[i] = v.coin;
+      newCoins++;
+      addXp(5, 'hc-coin');
+      if (v.jack) {
+        jack = v.jack;
+        addXp(30, 'hc-jackpot');
+        showToast(v.jack + ' ×' + v.coin + '!', 'success');
+      }
+    }
+    if (v.collector) collector = true;
+  });
+
+  if (newCoins > 0) {
+    hc.respins = HC_RESPINS;   /* новая монета сбрасывает счётчик */
+    hc.lastJack = jack;
+  } else {
+    hc.respins = Math.max(0, hc.respins - 1);
+  }
+
+  const sum = hcCoinSum();
+  hcBottom(sum * bet, bet, 0, Object.keys(hc.coins).length);
+  hcBonusUI();
+  hcSaveBonus();
+
+  if (newCoins > 0) {
+    Sfx.win(false);
+    $('hcStatus').textContent = 'Новая монета! Респинов снова: ' + hc.respins;
+  } else {
+    $('hcStatus').textContent = 'Респинов осталось: ' + hc.respins;
+  }
+  await sleep(hcDelay(500));
+
+  if (collector) {
+    hc.spinning = false;
+    releaseScrollGuard();
+    hcEndRound('COLLECTOR забрал все монеты!');
+    updateHcPrices();
+    hcButtonState();
+    if (hc.auto) setTimeout(() => hcSpin(), hcDelay(900));
+    return;
+  }
+
+  if (hc.respins <= 0) {
+    hc.spinning = false;
+    releaseScrollGuard();
+    hcEndRound('HOLD & WIN завершён!');
+    updateHcPrices();
+    hcButtonState();
+    if (hc.auto) setTimeout(() => hcSpin(), hcDelay(900));
+    return;
+  }
+
+  hc.spinning = false;
+  releaseScrollGuard();
+  updateHcPrices();
+  hcButtonState();
+  if (hc.auto) setTimeout(() => hcBonusSpin(), hcDelay(800));
+}
+
+function buyHcBonus() {
+  if (hc.spinning || hc.respins > 0) return;
+  const raw = parseInt($('hcBetBar').value, 10);
+  if (!raw || raw < 1) { showToast('Введите ставку', 'error'); return; }
+  const price = raw * hcBonusPriceMult();
+  if (price > state.balance) {
+    showToast('Недостаточно средств (нужно ' + fmt(price) + ' ₽)', 'error');
+    return;
+  }
+  Sfx.click();
+  addXp(25, 'hc-buy');
+  state.balance -= price;
+  save();
+
+  /* три монеты сразу фиксируются — как в настоящем Buy Feature */
+  const coins = {};
+  const free = [0,1,2,3,4,5,6,7,8];
+  for (let k = 0; k < HC_BONUS_COINS; k++) {
+    const idx = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+    coins[idx] = hcRandomCoinValue();
+  }
+  hcStartBonus(coins, raw);
+  showToast('Бонус куплен за ' + fmt(price) + ' ₽: HOLD & WIN!', 'success');
+  updateHcPrices();
+  hcButtonState();
+  setTimeout(() => hcBonusSpin(), hcDelay(600));
+}
+
+function initHotCoins() {
+  if (!$('hcGrid') || hc.inited) return;
+  hc.inited = true;
+  renderHcPaytable();
+  hcRender(Array.from({ length: 9 }, () => hcRandomSymbol()));
+  hcBottom(0, parseInt($('hcBetBar').value, 10) || 100, 0, 0);
+
+  /* незавершённый раунд HOLD & WIN восстанавливается после перезагрузки */
+  const hb = normalizeHcBonus(state.hcBonus);
+  if (hb) {
+    hc.respins = hb.respins;
+    hc.bet = hb.bet;
+    hc.coins = hb.coins || {};
+    hcBonusUI();
+    hcRender(hcGridFromCoins(hc.coins));
+    hcBottom(hcCoinSum() * hb.bet, hb.bet, 0, Object.keys(hc.coins).length);
+    $('hcStatus').textContent = 'HOLD & WIN продолжается: осталось ' + hb.respins + ' респинов';
+    hcButtonState();
+  }
+
+  const mainBtn = $('hcMainBtn');
+  if (mainBtn) mainBtn.addEventListener('click', () => {
+    if (hc.spinning) return;
+    hcSpin();
+  });
+  if (mainBtn) mainBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (hc.spinning) return;
+    hcSpin();
+  }, { passive: false });
+  const buy = $('hcBuyBtn');
+  if (buy) buy.addEventListener('click', buyHcBonus);
+  const auto = $('hcAutoBtn');
+  if (auto) auto.addEventListener('click', () => {
+    hc.auto = !hc.auto;
+    auto.classList.toggle('active');
+    auto.textContent = hc.auto ? 'СТОП AUTO' : 'AUTO';
+    if (hc.auto) hcSpin();
+  });
+  const betBar = $('hcBetBar');
+  if (betBar) betBar.addEventListener('input', () => {
+    const v = betBar.value.replace(/\D/g, '').slice(0, 7);
+    if (v) betBar.value = v;
+    updateHcPrices();
+  });
+  updateHcPrices();
+}
+
 /* ------------------------------- КРАШ ------------------------------- */
 let crash = {
   betting: false,
@@ -4087,6 +4780,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initMines();
   initOlympus();
   initBonanza();
+  initHotCoins();
   initCrash();
   initAuth();
   blockZoom();
