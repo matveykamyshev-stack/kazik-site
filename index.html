@@ -483,43 +483,70 @@
     <!-- ============================= HOT COINS ============================ -->
     <section class="page" id="page-hotcoins">
       <h2 class="page-title">Hot <span>Coins</span></h2>
+
       <div class="hc-stage">
-        <div class="hc-bonus-banner" id="hcBonusBanner">
-          <span>HOLD & WIN</span>
-          <b><span id="hcBonusCount">5</span> RESPINS</b>
-          <span>СОБРАНО <b id="hcBonusTotal">0 ₽</b></span>
+        <div class="hc-brandbar">
+          <div class="hc-logo" aria-label="Hot Coins — Hold and Win">
+            <span class="hc-logo-flames" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="hc-logo-copy"><b>HOT</b><strong>COINS</strong></span>
+            <small>HOLD AND WIN</small>
+          </div>
+
+          <div class="hc-jackpots" aria-label="Джекпоты">
+            <div class="hc-jackpot hc-jackpot-grand">
+              <span>GRAND</span><b id="hcGrandValue">×1000</b><small id="hcGrandAmount">1 000 ₽</small>
+            </div>
+            <div class="hc-jackpot hc-jackpot-major">
+              <span>MAJOR</span><b id="hcMajorValue">×150</b><small id="hcMajorAmount">150 ₽</small>
+            </div>
+            <div class="hc-jackpot hc-jackpot-mini">
+              <span>MINI</span><b id="hcMiniValue">×25</b><small id="hcMiniAmount">25 ₽</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="hc-machine">
+          <div class="hc-lines-side hc-lines-side-left" aria-hidden="true"><b>5</b><span>LINES</span></div>
+          <div class="hc-grid-wrap">
+            <div class="hc-grid" id="hcGrid"></div>
+            <div class="hc-lines" id="hcLines"></div>
+          </div>
+          <div class="hc-lines-side hc-lines-side-right" aria-hidden="true"><span>LINES</span><b>5</b></div>
         </div>
 
         <div class="hc-head">
-          <div class="hc-hint" id="hcCostHint"></div>
-          <div class="spin-result" id="hcStatus">Классические барабаны 3×3 и 8 линий. Собери 3+ HOT COINS — включится HOLD & WIN.</div>
+          <div class="hc-hint" id="hcCostHint">3 барабана · 3 ряда · 5 линий · RTP 95,61%</div>
+          <div class="spin-result" id="hcStatus">Собери 3 или больше HOT COINS, чтобы запустить HOLD AND WIN.</div>
           <div class="hc-win" id="hcWin"></div>
         </div>
 
-        <div class="hc-grid-wrap">
-          <div class="hc-grid" id="hcGrid"></div>
-          <div class="hc-lines" id="hcLines"></div>
-        </div>
-
-        <!-- Управление игрой — сразу под слотом -->
+        <!-- Управление в стиле оригинала: BET, валюта, SPIN, AUTO, TURBO -->
         <div class="hc-controls-bar">
           <div class="hc-control-row">
             <div class="hc-bet-wrap">
-              <span class="hc-bet-label">Ставка</span>
-              <input type="number" id="hcBetBar" value="100" min="10" step="10">
+              <span class="hc-bet-label">BET</span>
+              <input type="number" id="hcBetBar" value="1.00" min="0.02" max="10" step="0.01" inputmode="decimal" aria-label="Ставка Hot Coins">
               <span class="hc-bet-cur">₽</span>
             </div>
-            <button class="btn btn-auto" id="hcAutoBtn">AUTO</button>
-            <button class="btn btn-buy" id="hcBuyBtn">Купить бонус ×100</button>
-            <button class="btn btn-primary hc-btn-main" id="hcMainBtn">СТАРТ</button>
+            <button type="button" class="hc-denom-btn" id="hcDenomBtn" title="Валюта: рубли сайта">₽</button>
+            <button type="button" class="hc-spin-btn" id="hcMainBtn" aria-label="Крутить барабаны">
+              <span class="hc-spin-arrow" aria-hidden="true">↻</span>
+              <small id="hcMainLabel">SPIN</small>
+            </button>
+            <button type="button" class="hc-round-btn" id="hcAutoBtn" aria-label="Автоспин">
+              <span class="hc-auto-icon" aria-hidden="true">A</span><small>AUTO</small>
+            </button>
+            <button type="button" class="hc-round-btn" id="hcTurboBtn" aria-label="Турбо-режим">
+              <span class="hc-turbo-icon" aria-hidden="true">»</span><small>TURBO</small>
+            </button>
           </div>
         </div>
 
         <div class="hc-bottom-bar">
           <div class="hc-bottom-cell"><span>ВЫИГРЫШ</span><b id="hcBottomWin">0 ₽</b></div>
-          <div class="hc-bottom-cell"><span>СТАВКА</span><b id="hcBottomBet">100 ₽</b></div>
-          <div class="hc-bottom-cell"><span>ЛИНИИ</span><b id="hcBottomLines">0</b></div>
-          <div class="hc-bottom-cell"><span>МОНЕТЫ</span><b id="hcBottomCoins">0</b></div>
+          <div class="hc-bottom-cell"><span>СТАВКА</span><b id="hcBottomBet">1 ₽</b></div>
+          <div class="hc-bottom-cell"><span>RTP</span><b id="hcBottomRtp">95,61%</b></div>
+          <div class="hc-bottom-cell"><span>ЛИНИИ</span><b id="hcBottomLines">5</b></div>
           <div class="hc-bottom-cell"><span>RESPINS</span><b id="hcBottomRespins">—</b></div>
         </div>
 
@@ -527,49 +554,77 @@
         <div class="hc-pay-note" id="hcPayNote"></div>
       </div>
 
+      <!-- Отдельная бонусная игра, как на втором экране оригинала -->
+      <div class="hc-bonus-overlay" id="hcBonusOverlay" aria-hidden="true">
+        <div class="hc-bonus-window">
+          <div class="hc-bonus-head">
+            <div class="hc-bonus-logo"><b>HOT</b><strong>COINS</strong><small>HOLD AND WIN</small></div>
+            <div class="hc-bonus-resp" id="hcBonusRespBadge"><b id="hcBonusCount">3</b><span>RESPINS</span></div>
+          </div>
+          <h3 class="hc-bonus-title">Bonus Game</h3>
+
+          <div class="hc-bonus-layout">
+            <div class="hc-bonus-board">
+              <div class="hc-bonus-grid" id="hcBonusGrid"></div>
+              <div class="hc-bonus-hint" id="hcBonusHint">Заполни строку монетами — она исчезнет и принесёт выигрыш.</div>
+            </div>
+            <aside class="hc-bonus-jacks">
+              <div class="hc-bonus-jack hc-jackpot-grand"><span>GRAND</span><b>×1000</b></div>
+              <div class="hc-bonus-jack hc-jackpot-major"><span>MAJOR</span><b>×150</b></div>
+              <div class="hc-bonus-jack hc-jackpot-mini"><span>MINI</span><b>×25</b></div>
+            </aside>
+          </div>
+
+          <div class="hc-bonus-total"><span>ВЫИГРЫШ БОНУСА</span><b id="hcBonusTotal">0 ₽</b></div>
+          <div class="hc-bonus-result" id="hcBonusResult"></div>
+          <button type="button" class="btn btn-primary hc-bonus-spin-btn" id="hcBonusSpinBtn">SPIN</button>
+          <button type="button" class="btn btn-primary hc-bonus-collect-btn" id="hcBonusCollectBtn">ЗАБРАТЬ</button>
+        </div>
+      </div>
+
       <!-- ===== ИНФОРМАЦИОННЫЙ БЛОК — В САМЫЙ НИЗ ВКЛАДКИ ===== -->
       <div class="ol-info hc-info">
         <div class="ol-info-head">
-          <span class="ol-info-kicker">Hot Coins · раскалённое золото</span>
-          <h3>Как играть: линии, HOT COINS и HOLD & WIN</h3>
-          <p>Классический слот на 3 барабанах и 8 линиях. Совпадения считаются слева направо, WILD заменяет любой символ, а раскалённые монеты запускают раунд HOLD & WIN с джекпотами.</p>
+          <span class="ol-info-kicker">Hot Coins · Hold and Win</span>
+          <h3>Как играть: 5 линий, HOT COINS и джекпоты</h3>
+          <p>Классический слот на 3 барабанах и 3 рядах. Пять фиксированных линий, красная семёрка WILD, золотые бонусные монеты и раунд HOLD AND WIN с тремя респинами.</p>
         </div>
 
         <div class="ol-info-grid">
           <div class="ol-info-card">
-            <b><span class="ol-info-num">1</span> Ставка и спин</b>
-            <p>Задай ставку и нажми «СТАРТ» — барабаны раскрутятся и остановятся на 3×3. «AUTO» крутит спины автоматически, «Купить бонус ×100» сразу запускает HOLD & WIN с тремя закреплёнными монетами. За обычный спин +5 XP, за выигрыш +10 XP.</p>
+            <b><span class="ol-info-num">1</span> Формат и ставка</b>
+            <p>Поле 3×3, 5 фиксированных линий. Ставка — от 0,02 до 10 ₽ за спин. RTP 95,61%, высокая волатильность, максимальный выигрыш до 1387× ставки. Бесплатных спинов в игре нет.</p>
           </div>
 
           <div class="ol-info-card">
-            <b><span class="ol-info-num">2</span> Линии и выплаты</b>
-            <p>На поле 8 линий: 3 горизонтальные, 3 вертикальные и 2 диагональные. Выигрыш — 3 одинаковых символа подряд по линии (слева направо). Золотая монета со звездой (WILD) заменяет любой обычный символ, а три WILD платят как семёрка. Все выплаты — множитель от ставки, таблица выше.</p>
+            <b><span class="ol-info-num">2</span> Пять линий</b>
+            <p>Три горизонтальные линии и две диагональные. Комбинация считается слева направо: нужны три одинаковых символа. За линию начисляется множитель ставки по таблице выплат выше.</p>
           </div>
 
           <div class="ol-info-card">
-            <b><span class="ol-info-num">3</span> HOT COINS</b>
-            <p>На поле падают раскалённые монеты со значением ×1…×10 от ставки (а джекпотные монеты дают ×100, ×250 и ×500). Они не участвуют в линиях, зато 3+ монеты в любом месте сразу запускают раунд HOLD & WIN. Чем больше монет на поле, тем выше шанс поймать джекпот.</p>
+            <b><span class="ol-info-num">3</span> Красная семёрка — WILD</b>
+            <p>Красная семёрка заменяет любой обычный символ и участвует в выигрышных комбинациях. При этом она не заменяет бонусную монету и не превращается в неё.</p>
           </div>
 
           <div class="ol-info-card">
-            <b><span class="ol-info-num">4</span> HOLD & WIN</b>
-            <p>Монеты закрепляются на своих местах, а остальные клетки получают 5 RESPINS. Новая монета закрепляется и сбрасывает счётчик на 5. В конце раунда все закреплённые монеты превращаются в выигрыш. Значения джекпотов: MINI ×100, MAJOR ×250, GRAND ×500.</p>
+            <b><span class="ol-info-num">4</span> HOT COINS</b>
+            <p>Золотые монеты не участвуют в пяти линиях. Если на поле одновременно выпало 3 или больше монет, запускается отдельная бонусная игра HOLD AND WIN.</p>
           </div>
 
           <div class="ol-info-card">
-            <b><span class="ol-info-num">5</span> Коллектор</b>
-            <p>Кольцо с синим шаром (COLLECTOR) выпадает только на среднем барабане во время HOLD & WIN. Оно забирает все закреплённые монеты и сразу выплачивает их сумму, завершая раунд досрочно.</p>
+            <b><span class="ol-info-num">5</span> HOLD AND WIN</b>
+            <p>Изначально даётся 3 респина. Во время бонуса появляются только монеты с денежными значениями и джекпотные монеты. Каждая новая монета закрепляется и сбрасывает счётчик снова на 3. Полностью заполненная горизонтальная строка исчезает, а её сумма добавляется к выигрышу.</p>
           </div>
 
           <div class="ol-info-card">
-            <b><span class="ol-info-num">6</span> Прогресс и хранение</b>
-            <p>Опыт растёт за спины, выигрыши, монеты и джекпоты — уровень виден в шапке сайта. Баланс, активный раунд HOLD & WIN и настройки хранятся в твоём браузере: перезагрузка не отменяет бонус.</p>
+            <b><span class="ol-info-num">6</span> Джекпоты и управление</b>
+            <p>Фиксированные джекпоты: MINI ×25, MAJOR ×150 и GRAND ×1000 от ставки. Кнопка AUTO включает автоспин, TURBO ускоряет вращения. За спин, выигрыш и джекпот начисляется XP; активный бонус сохраняется в браузере.</p>
           </div>
         </div>
 
         <div class="ol-info-foot">
           <span>Игра демонстрационная: баланс и предметы виртуальные, реальных выплат нет.</span>
-          <span>XP: спин +5 · выигрыш +10 · монета +5 · джекпот +30 · покупка бонуса +25</span>
+          <span>XP: спин +5 · выигрыш +10 · новая монета +5 · джекпот +30</span>
         </div>
       </div>
     </section>
@@ -895,16 +950,6 @@
               <label>Цена покупки бонуса Sweet Bonanza (х от ставки)</label>
               <input type="number" id="sbBonusPriceMult" min="10" step="1">
               <button class="btn btn-primary" id="admSetSbBonusPrice">Сохранить</button>
-            </div>
-            <div class="adm-set-row">
-              <label>Цена покупки бонуса Hot Coins (х от ставки)</label>
-              <input type="number" id="hcBonusPriceMult" min="10" step="1">
-              <button class="btn btn-primary" id="admSetHcBonusPrice">Сохранить</button>
-            </div>
-            <div class="adm-set-row">
-              <label>Шанс HOT COIN в ячейке Hot Coins (%)</label>
-              <input type="number" id="hcCoinChance" min="0" max="30" step="0.1">
-              <button class="btn btn-primary" id="admSetHcCoinChance">Сохранить</button>
             </div>
             <div class="adm-set-row">
               <label>Шанс леденца-скаттера Sweet Bonanza (в ячейке, %)</label>

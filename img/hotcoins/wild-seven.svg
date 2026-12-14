@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5a45"/>
+      <stop offset="0.42" stop-color="#d80c21"/>
+      <stop offset="1" stop-color="#760015"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff5a8"/>
+      <stop offset="0.38" stop-color="#ffc83d"/>
+      <stop offset="1" stop-color="#a65b00"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#000" flood-opacity=".55"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path d="M28 39 148 21l15 27-70 121-34-4 64-98-96 17z" fill="url(#gold)" stroke="#7b3500" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M38 45 143 30l6 11-102 16z" fill="#fff8c7" opacity=".72"/>
+    <path d="m74 77 70-12-64 98-19-2z" fill="url(#red)"/>
+    <path d="m44 54 92-14-9-5-82 13z" fill="#fff" opacity=".5"/>
+    <path d="m76 79 50-10-48 78-11 18z" fill="#ff8870" opacity=".23"/>
+  </g>
+</svg>

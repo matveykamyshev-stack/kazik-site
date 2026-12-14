@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <radialGradient id="peach" cx="34%" cy="26%" r="78%">
+      <stop offset="0" stop-color="#ffd18a"/>
+      <stop offset=".38" stop-color="#ff9d55"/>
+      <stop offset=".78" stop-color="#ee5c4d"/>
+      <stop offset="1" stop-color="#a51d3c"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9be45c"/>
+      <stop offset=".5" stop-color="#3ca832"/>
+      <stop offset="1" stop-color="#126226"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#000" flood-opacity=".55"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path d="M96 62c6-24 23-37 47-37 4 24-9 43-38 51z" fill="url(#leaf)" stroke="#145d20" stroke-width="3"/>
+    <path d="M99 61c18-15 32-23 43-26" fill="none" stroke="#d8f5a7" stroke-width="3" opacity=".6"/>
+    <path d="M96 58c-8-17-21-28-37-31-3 20 9 34 34 41z" fill="url(#leaf)" stroke="#145d20" stroke-width="3"/>
+    <path d="M91 57C76 44 64 37 56 35" fill="none" stroke="#d8f5a7" stroke-width="3" opacity=".55"/>
+    <path d="M87 48c-37 4-62 32-59 72 3 42 34 61 70 52 34-9 53-42 39-77-10-26-28-43-50-47z" fill="url(#peach)" stroke="#9e2840" stroke-width="4"/>
+    <path d="M64 66c-16 15-22 35-15 57" fill="none" stroke="#ffe3b1" stroke-width="8" stroke-linecap="round" opacity=".48"/>
+    <path d="M96 58c-9 18-8 45 1 64 8 18 20 31 35 39" fill="none" stroke="#b72a46" stroke-width="4" opacity=".55"/>
+    <path d="M101 58c7 20 8 42 2 60" fill="none" stroke="#ffca8d" stroke-width="3" opacity=".45"/>
+  </g>
+</svg>
